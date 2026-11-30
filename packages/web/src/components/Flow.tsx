@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Mark } from './Mark.tsx';
 import type { Area, AreaRequest, BeforeAfter, Findings } from '../lib/findings.ts';
@@ -48,7 +48,11 @@ interface Ribbon {
   /** Ids this ribbon belongs to, for highlighting. */
   ends: string[];
   stage: number;
+  order: number;
 }
+
+/** Quick to leave, slow to settle, like water. */
+const FLOW = [0.22, 0.7, 0.24, 1] as const;
 
 const STATUS_MARK = { changed: 'PROVEN', checked: 'POSSIBLE', unknown: 'UNKNOWN', apart: 'NO KNOWN PATH' } as const;
 
@@ -68,6 +72,12 @@ export function Flow({ found, report, compact = false, beat }: FlowProps) {
   const [ribbons, setRibbons] = useState<Ribbon[]>([]);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [lit, setLit] = useState<string | null>(null);
+  // Only the first drawing is staged. After that, hovering answers at once.
+  const [fresh, setFresh] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setFresh(false), 1600);
+    return () => clearTimeout(timer);
+  }, []);
   const showRules = !compact && found.rules.length > 0;
   const changed = found.areas.filter((area) => area.status === 'changed');
   const still = found.areas.filter((area) => area.status !== 'changed');
@@ -92,18 +102,18 @@ export function Flow({ found, report, compact = false, beat }: FlowProps) {
       const card = at('[data-flow="rules"]');
       const from = start ? right(start) : null;
       if (from && compact) from[0] -= start!.width / 2 - 20;
-      if (from && card) out.push({ key: 'start-rules', d: curve(from, left(card)), width: 7, strong: true, ends: ['*'], stage: 0 });
-      for (const area of rows) {
+      if (from && card) out.push({ key: 'start-rules', d: curve(from, left(card)), width: 7, strong: true, ends: ['*'], stage: 0, order: 0 });
+      for (const [order, area] of rows.entries()) {
         const row = at(`[data-area="${CSS.escape(area.id)}"]`);
         if (!row || !from) continue;
         const strong = area.status === 'changed';
         const width = strong ? Math.min(8, 2 + area.requests.length * 1.6) : 1.2;
         const sources = strong && showRules ? area.via.map((id) => [id, at(`[data-rule="${CSS.escape(id)}"]`)] as const).filter((item) => item[1]) : [];
-        if (sources.length === 0) out.push({ key: `start-${area.id}`, d: curve(showRules && strong && card ? right(card) : from, left(row)), width, strong, ends: [area.id], stage: showRules ? 1 : 0 });
+        if (sources.length === 0) out.push({ key: `start-${area.id}`, d: curve(showRules && strong && card ? right(card) : from, left(row)), width, strong, ends: [area.id], stage: showRules ? 1 : 0, order });
         for (const [id, rect] of sources) {
           const origin = right(rect!);
           if (card) origin[0] = card.right - frame.left;
-          out.push({ key: `${id}-${area.id}`, d: curve(origin, left(row)), width: width / Math.sqrt(sources.length), strong, ends: [area.id, id], stage: 1 });
+          out.push({ key: `${id}-${area.id}`, d: curve(origin, left(row)), width: width / Math.sqrt(sources.length), strong, ends: [area.id, id], stage: 1, order });
         }
       }
       setSize({ width: frame.width, height: frame.height });
@@ -125,20 +135,19 @@ export function Flow({ found, report, compact = false, beat }: FlowProps) {
       <svg className="pointer-events-none absolute inset-0 hidden lg:block" width={size.width} height={size.height} aria-hidden="true" fill="none">
         {ribbons.map((ribbon) => (
           <motion.path
-            key={`${ribbon.key}${String(beat)}`}
+            // Lines are only drawn again when they change meaning, so dragging never flickers.
+            key={`${ribbon.key}${ribbon.strong ? '!' : ''}`}
             d={ribbon.d}
             stroke={ribbon.strong ? 'var(--coral)' : 'var(--contour)'}
-            strokeWidth={ribbon.width}
             strokeLinecap="round"
-            initial={reduced ? false : { pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 0.8, delay: ribbon.stage * 0.55, ease: 'easeInOut' }}
-            style={{ opacity: dim(ribbon.ends) ? 0.12 : ribbon.strong ? 0.75 : 0.8, transition: 'opacity 150ms' }}
+            initial={reduced ? false : { pathLength: 0, opacity: 0, strokeWidth: ribbon.width }}
+            animate={{ pathLength: 1, strokeWidth: ribbon.width, opacity: dim(ribbon.ends) ? 0.12 : ribbon.strong ? 0.8 : 0.8 }}
+            transition={{ pathLength: { duration: 0.9, delay: ribbon.stage * 0.5 + ribbon.order * 0.04, ease: FLOW }, opacity: { duration: 0.18, delay: ribbon.stage * 0.5 * Number(lit === null && fresh) }, strokeWidth: { duration: 0.3 } }}
           />
         ))}
       </svg>
 
-      <section aria-label="What changed" className="relative flex flex-col justify-center">
+      <section aria-label="What changed" className={`relative flex flex-col ${compact ? 'justify-center' : ''}`}>
         {compact ? (
           <div data-flow="start" className="mx-auto aspect-square w-28 lg:w-36">
             <Drop beat={beat} alive={changed.length > 0} />
@@ -161,14 +170,14 @@ export function Flow({ found, report, compact = false, beat }: FlowProps) {
       </section>
 
       {showRules && (
-        <section aria-label="Functions that answer differently" className="relative flex flex-col justify-center">
+        <section aria-label="Functions that answer differently" className="relative flex flex-col">
           <h2 className="mb-2 text-base text-quiet">{plural(found.rules.length, 'function answers', 'functions answer')} differently</h2>
           <ul data-flow="rules" className="paper">
             {found.rules.slice(0, 7).map((rule) => (
               <li
                 key={rule.id}
                 data-rule={rule.id}
-                className={`border-b border-contour px-3 py-2 last:border-b-0 ${dim([rule.id]) && found.areas.some((area) => area.via.includes(rule.id)) ? 'opacity-50' : ''}`}
+                className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-contour px-3 py-2.5 last:border-b-0"
                 onMouseEnter={() => setLit(rule.id)}
                 onMouseLeave={() => setLit(null)}
               >
@@ -187,11 +196,11 @@ export function Flow({ found, report, compact = false, beat }: FlowProps) {
         </section>
       )}
 
-      <section aria-label="Where people see it" className="relative flex min-w-0 flex-col justify-center">
+      <section aria-label="Where people see it" className="relative flex min-w-0 flex-col">
         {!compact && rows.length > 0 && <h2 className="mb-2 text-base text-quiet">{changed.length > 0 ? 'People see it here' : 'Checked here, and nothing differed'}</h2>}
         <ul className="flex flex-col gap-2">
-          {rows.map((area) => (
-            <AreaRow key={area.id} area={area} report={report} compact={compact} faded={dim([area.id, ...area.via])} onLight={(on) => setLit(on ? area.id : null)} />
+          {rows.map((area, i) => (
+            <AreaRow key={area.id} area={area} report={report} compact={compact} calm={found.tone === 'calm'} delay={fresh || compact ? (showRules ? 0.85 : 0.4) + i * 0.04 : 0} faded={dim([area.id, ...area.via])} onLight={(on) => setLit(on ? area.id : null)} />
           ))}
         </ul>
         {rest.length > 0 && (
@@ -214,13 +223,26 @@ export function Flow({ found, report, compact = false, beat }: FlowProps) {
   );
 }
 
-function AreaRow({ area, report, compact, faded, onLight }: { area: Area; report: string | undefined; compact: boolean; faded: boolean; onLight: (on: boolean) => void }) {
+interface RowProps {
+  area: Area;
+  report: string | undefined;
+  compact: boolean;
+  calm: boolean;
+  /** Seconds until the line reaches this row, so the value appears as it arrives. */
+  delay: number;
+  faded: boolean;
+  onLight: (on: boolean) => void;
+}
+
+function AreaRow({ area, report, compact, calm, delay, faded, onLight }: RowProps) {
+  const reduced = useReducedMotion();
   const [first, ...others] = area.requests;
+  const still = area.status === 'unknown' ? 'could not tell' : calm && compact ? 'as it was' : 'no difference found';
   const changed = area.status === 'changed';
   return (
     <li
       data-area={area.id}
-      className={`paper px-4 transition-opacity ${compact ? 'py-2' : 'py-3'} ${faded ? 'opacity-40' : ''} ${changed ? 'border-l-[3px] border-l-coral' : ''}`}
+      className={`paper border-l-[3px] px-4 py-2.5 transition-[opacity,border-color] duration-300 ${faded ? 'opacity-40' : ''} ${changed ? 'border-l-coral' : 'border-l-contour'}`}
       onMouseEnter={() => onLight(true)}
       onMouseLeave={() => onLight(false)}
     >
@@ -229,10 +251,17 @@ function AreaRow({ area, report, compact, faded, onLight }: { area: Area; report
           <Mark label={STATUS_MARK[area.status]} />
           <span className="flows text-lg font-medium">{area.name}</span>
         </span>
-        {first ? <RequestLine request={first} /> : <span className="text-sm text-quiet">{area.status === 'changed' ? '' : area.status === 'unknown' ? 'Could not tell' : compact ? 'same as before' : 'no difference found'}</span>}
+        <motion.span
+          key={first ? `${first.change.before}>${first.change.after}` : still}
+          initial={reduced ? false : { opacity: 0, x: -10 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.45, delay: first ? delay : 0, ease: FLOW }}
+        >
+          {first ? <RequestLine request={first} /> : <span className="text-sm text-quiet">{still}</span>}
+        </motion.span>
       </div>
       {!compact && report && first && (
-        <details className="mt-1 text-sm">
+        <details className="text-sm">
           <summary className="cursor-pointer text-quiet">{plural(area.requests.length, 'request')}</summary>
           <ul className="mt-1">
             {[first, ...others].map((request) => (
