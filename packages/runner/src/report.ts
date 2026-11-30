@@ -108,6 +108,13 @@ export interface RankedTest {
   observed: boolean;
 }
 
+export interface SuiteResult {
+  total: number;
+  oldFailed: string[];
+  /** Tests that pass on the old code and fail on the new code. */
+  newlyFailed: string[];
+}
+
 export interface StageTiming {
   stage: string;
   ms: number;
@@ -127,6 +134,8 @@ export interface Report {
   proofs: Proof[];
   tests: RankedTest[];
   testCount: number;
+  /** The project's own full test run on both versions, when it could be executed. */
+  suite: SuiteResult | null;
   runtime: { status: 'observed' | 'skipped' | 'failed'; detail: string; observedEdges: number };
   sandbox: { status: 'used' | 'skipped' | 'failed'; detail: string };
   sources: Record<string, { base: string | null; head: string | null }>;
@@ -185,6 +194,7 @@ export function staticReport(comparison: Comparison, revs: { base: string; head:
     proofs: [],
     tests: rankTests(tests),
     testCount: tests.length,
+    suite: null,
     runtime: { status: 'skipped', detail: 'Static analysis only', observedEdges: 0 },
     sandbox: { status: 'skipped', detail: 'Static analysis only' },
     sources,
