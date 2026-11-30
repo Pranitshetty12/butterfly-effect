@@ -8,7 +8,12 @@ import type { Layout } from './layout.ts';
 import { colorOf, makeTextures, readPalette } from './marks.ts';
 import type { Palette } from './marks.ts';
 
-export type MapNode = Pick<ReportNode, 'id' | 'kind' | 'layer' | 'name' | 'label' | 'distance' | 'path'> & { changed: boolean };
+export type MapNode = Pick<ReportNode, 'id' | 'kind' | 'layer' | 'name' | 'label' | 'distance' | 'path'> & {
+  changed: boolean;
+  /** Shown when zoomed in far enough: where it lives, then its first lines. */
+  where?: string;
+  code?: string;
+};
 export type MapEdge = Pick<Edge, 'from' | 'to' | 'kind' | 'origin' | 'confidence'>;
 
 export interface Camera {
@@ -25,6 +30,8 @@ export interface LabelSpot {
   side: 'left' | 'right' | 'top';
   strong: boolean;
   faded: boolean;
+  /** Extra lines under the name, one zoom level at a time. */
+  detail: string;
   label: Label;
   kind: MapNode['kind'];
 }
@@ -37,6 +44,9 @@ export interface MapEvents {
 
 const MIN_SCALE = 0.12;
 const MAX_SCALE = 5;
+/** Past these zooms a label also says where the code is, and then shows it. */
+const WHERE_SCALE = 2;
+const CODE_SCALE = 3.1;
 
 /** Draws the chart with WebGL. React owns the data; this class owns the pixels. */
 export class RippleMap {
@@ -471,7 +481,10 @@ export class RippleMap {
       const node = this.#nodes[i]!;
       const place = this.#layout.places.get(node.id)!;
       const strong = node.changed || node.id === this.#selected || node.id === this.#hovered;
-      const w = Math.min(230, node.name.length * (node.kind === 'feature' || node.changed ? 8.6 : 7) + 8);
+      const detail = scale > CODE_SCALE && node.code ? `${node.where ?? ''}\n${node.code}` : scale > WHERE_SCALE ? (node.where ?? '') : '';
+      const widest = detail === '' ? 0 : Math.max(...detail.split('\n').map((line) => line.length)) * 6.6 + 14;
+      const height = 20 + (detail === '' ? 0 : detail.split('\n').length * 17);
+      const w = Math.max(Math.min(230, node.name.length * (node.kind === 'feature' || node.changed ? 8.6 : 7) + 8), Math.min(430, widest));
       const gap = 11 + (node.label === 'PROVEN' ? 3 : 0);
       let side: LabelSpot['side'] = node.changed && Math.hypot(place.x, place.y) < 1 ? 'top' : place.x < -0.5 ? 'left' : 'right';
       // Near an edge the name turns inwards instead of being cut off.
@@ -479,10 +492,10 @@ export class RippleMap {
       else if (side === 'right' && sx + gap + w > width && sx - gap - w > 0) side = 'left';
       const left = side === 'right' ? sx + gap : side === 'left' ? sx - gap - w : sx - w / 2;
       const top = side === 'top' ? sy - 34 : sy - 10;
-      const box: [number, number, number, number] = [left, top, left + w, top + 20];
+      const box: [number, number, number, number] = [left, top, left + w, top + height];
       if (!strong && taken.some((other) => box[0] < other[2] && box[2] > other[0] && box[1] < other[3] && box[3] > other[1])) continue;
       taken.push(box);
-      out.push({ id: node.id, name: node.name, x: sx + (side === 'right' ? gap : side === 'left' ? -gap : 0), y: side === 'top' ? sy - 24 : sy, side, strong, faded: this.#progress < 1 && Math.hypot(place.x, place.y) > wave, label: node.label, kind: node.kind });
+      out.push({ id: node.id, detail, name: node.name, x: sx + (side === 'right' ? gap : side === 'left' ? -gap : 0), y: side === 'top' ? sy - 24 : sy, side, strong, faded: this.#progress < 1 && Math.hypot(place.x, place.y) > wave, label: node.label, kind: node.kind });
     }
     return out;
   }
