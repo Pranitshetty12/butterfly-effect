@@ -88,10 +88,7 @@ export function layoutRings(nodes: readonly LayoutNode[], edges: readonly Layout
     if (n === 0) return;
     // Rotate the even spacing so that it sits as close as possible to what was wanted.
     const offset = circularMean(wanted.map((item, i) => item.angle - (i / n) * Math.PI * 2));
-    wanted.forEach((item, i) => {
-      const even = (i / n) * Math.PI * 2 + offset;
-      angles.set(item.id, n < 24 ? circularMean([even, even, item.angle]) : even);
-    });
+    wanted.forEach((item, i) => angles.set(item.id, (i / n) * Math.PI * 2 + offset));
   };
   for (let ring = 5; ring >= 1; ring--) settle(groups[ring]!, (other) => other > ring);
   for (let ring = 2; ring <= 5; ring++) settle(groups[ring]!, (other) => other !== ring);
@@ -120,9 +117,12 @@ export function layoutRings(nodes: readonly LayoutNode[], edges: readonly Layout
       rows++;
     }
     const sorted = [...group].sort((a, b) => angles.get(a)! - angles.get(b)!);
+    // Whole rows only, so the first and last node never meet at the seam.
+    const slots = Math.ceil(sorted.length / rows) * rows;
+    const start = angles.get(sorted[0]!)!;
     sorted.forEach((id, i) => {
       const r = inner + (i % rows) * ROW;
-      const angle = angles.get(id)!;
+      const angle = start + (i / slots) * Math.PI * 2;
       places.set(id, { x: Math.cos(angle) * r, y: Math.sin(angle) * r, ring, angle });
     });
     const outer = inner + (rows - 1) * ROW;
