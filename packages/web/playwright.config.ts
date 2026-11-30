@@ -14,6 +14,6 @@ export default defineConfig({
     command: 'node --no-warnings ../api/src/server.ts',
     url: 'http://localhost:4411/api/reports',
     env: { PORT: '4411', BUTTERFLY_DATA: '../../.butterfly/e2e' },
-    reuseExistingServer: false,
+    reuseExistingServer: !process.env.CI,
   },
 });

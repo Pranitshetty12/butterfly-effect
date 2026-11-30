@@ -1,6 +1,6 @@
 # Butterfly Effect
 
-![Dragging a rounding constant from 0.5 to 0.49 sends a ripple across a map of a shop. Coral marks appear on the routes and tables whose behavior is proven to change, and the tax on an invoice moves from $0.36 to $0.35.](docs/images/hero.gif)
+![Dragging a rounding constant from 0.5 to 0.49 sends lines out to six of the seven parts of a shop, each showing a total that moves from 10.31 to 10.30, while the tax on an invoice moves from $0.36 to $0.35.](docs/images/hero.gif)
 
 Change one line of code and watch its effects ripple through functions, APIs, database tables and product features. Then **prove which behavior really changed** by running the old and new versions side by side and showing the exact input that differs.
 

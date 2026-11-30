@@ -25,7 +25,7 @@ export function TestsPage() {
                 <li key={test.id} className="grid grid-cols-[2.5rem_minmax(0,1fr)_5rem] items-start gap-2 border-t border-contour py-2">
                   <span className="numeric text-quiet">{i + 1}</span>
                   <span className="min-w-0">
-                    <Link className="text-fg" to={`/r/${summary.id}?node=${encodeURIComponent(test.id)}`}>
+                    <Link className="text-fg" to={`/r/${summary.id}/map?node=${encodeURIComponent(test.id)}`}>
                       {test.name}
                     </Link>
                     {failing.has(test.id) && <b className="ml-2 font-medium">fails on the new version</b>}

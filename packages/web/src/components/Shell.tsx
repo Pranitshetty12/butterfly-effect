@@ -57,7 +57,7 @@ export function Shell() {
         </nav>
       </header>
       <main id="main" tabIndex={-1} className="flex min-h-0 flex-1 flex-col outline-none">
-        <ErrorBoundary key={pathname}>
+        <ErrorBoundary key={wide ? pathname.split('/').slice(0, 3).join('/') : pathname}>
           <Outlet />
         </ErrorBoundary>
       </main>

@@ -27,7 +27,7 @@ export function Mark({ label, size = 16 }: { label: Label; size?: number }) {
 
 export function LabelTag({ label, className = '' }: { label: Label; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap align-middle font-medium ${className}`} style={{ color: LABELS[label].color }}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap align-middle font-medium ${className}`}>
       <Mark label={label} />
       {LABELS[label].text}
     </span>

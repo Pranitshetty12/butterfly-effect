@@ -5,7 +5,7 @@ import { Empty, Problem, Waiting } from '../components/State.tsx';
 import { request, useApi } from '../lib/api.ts';
 import type { Summary } from '../lib/api.ts';
 import { useTitle } from '../lib/hooks.ts';
-import { LABELS, LABEL_ORDER } from '../lib/labels.ts';
+
 
 interface Change {
   id: string;
@@ -59,15 +59,11 @@ function Rows({ title, list }: { title: string; list: Summary[] }) {
                 </code>
               </span>
               <span className="numeric flex flex-wrap content-center gap-x-5 gap-y-1 md:grid md:grid-cols-2">
-                {LABEL_ORDER.filter((label) => label !== 'NO KNOWN PATH').map((label) =>
-                  report.counts[label]! > 0 ? (
-                    <span key={label} className="flex items-center gap-1.5">
-                      <Mark label={label} />
-                      {report.counts[label]} <span className="text-quiet">{LABELS[label].short}</span>
-                    </span>
-                  ) : null,
-                )}
-                {report.counts.PROVEN === 0 && <span className="text-quiet md:order-first">nothing proven</span>}
+                <span className="flex items-center gap-2">
+                  <Mark label={report.counts.PROVEN! > 0 ? 'PROVEN' : 'POSSIBLE'} />
+                  {report.counts.PROVEN! > 0 ? 'Behavior changed' : 'No difference found'}
+                </span>
+                <span className="text-quiet md:text-right">{report.counts.PROVEN! > 0 ? `${report.counts.PROVEN} proven` : ''}</span>
               </span>
             </Link>
           </li>

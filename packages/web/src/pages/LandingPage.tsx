@@ -1,15 +1,14 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { LabelTag } from '../components/Mark.tsx';
 import { Problem, Waiting } from '../components/State.tsx';
 import { useApi } from '../lib/api.ts';
-import { useMedia, useReducedMotion } from '../lib/hooks.ts';
+import { Flow } from '../components/Flow.tsx';
+import { StopSlider } from '../components/StopSlider.tsx';
+import type { Findings } from '../lib/findings.ts';
+import { useReducedMotion } from '../lib/hooks.ts';
 import { LABELS, LABEL_ORDER } from '../lib/labels.ts';
-import type { Label } from '../lib/labels.ts';
-import { useRipple } from '../lib/ripple.ts';
-import { MapView } from '../map/MapView.tsx';
-import type { MapEdge, MapNode } from '../map/ripple-map.ts';
 
 interface Invoice {
   billTo: string;
@@ -23,12 +22,9 @@ interface Invoice {
 interface Landing {
   commit: string;
   recordedAt: string;
-  nodes: (Pick<MapNode, 'id' | 'kind' | 'layer' | 'name' | 'changed'>)[];
-  edges: MapEdge[];
   stops: {
     value: number;
-    labels: Record<string, Label>;
-    paths: Record<string, number[]>;
+    found: Findings;
     invoice: { old: Invoice; new: Invoice; repeats: number } | null;
     proven: number;
     routes: number;
@@ -60,12 +56,6 @@ function Moving({ value, moved }: { value: string; moved: boolean }) {
 function Pond({ data }: { data: Landing }) {
   const [at, setAt] = useState(0);
   const stop = data.stops[at]!;
-  const small = useMedia('(max-width: 767px)');
-  const ripple = useRipple(2400, at);
-  const nodes = useMemo<MapNode[]>(
-    () => data.nodes.map((node) => ({ ...node, label: stop.labels[node.id] ?? 'NO KNOWN PATH', distance: null, path: stop.paths[node.id] ?? [] })),
-    [data, stop],
-  );
   const moved = at > 0;
   const last = [...data.stops].reverse().find((item) => item.invoice)!;
   const invoice = stop.invoice;
@@ -89,28 +79,7 @@ function Pond({ data }: { data: Landing }) {
                 <span className="text-quiet">export const</span> ROUNDING_POINT = <b className="text-lg sm:text-xl">{stop.value.toFixed(3).replace(/0$/, '')}</b>;
               </code>
             </pre>
-            <input
-              id="drop"
-              type="range"
-              min={0}
-              max={data.stops.length - 1}
-              step={1}
-              value={at}
-              onChange={(event) => setAt(Number(event.target.value))}
-              className="h-8 w-full accent-fg"
-              aria-valuetext={`${stop.value}`}
-              list="stops"
-            />
-            <datalist id="stops">
-              {data.stops.map((item, i) => (
-                <option key={item.value} value={i} />
-              ))}
-            </datalist>
-            <div className="numeric flex justify-between text-sm text-quiet" aria-hidden="true">
-              {data.stops.map((item) => (
-                <span key={item.value}>{item.value}</span>
-              ))}
-            </div>
+            <StopSlider id="drop" stops={data.stops.map((item) => item.value)} value={at} onChange={setAt} />
           </div>
         </div>
         <div className="flex flex-col gap-5 px-4 pb-6 pt-5 sm:px-8 lg:col-start-1 lg:pt-0 lg:row-start-3 xl:px-12">
@@ -119,7 +88,7 @@ function Pond({ data }: { data: Landing }) {
               <p>At 0.5 the water is still. Nothing has changed, so nothing is claimed.</p>
             ) : (
               <p>
-                <b className="font-medium text-coral">{stop.proven} differences proven</b> across {stop.routes} API routes.
+                <b className="font-medium">{stop.found.verdict}</b>
                 {stop.suite && ` ${stop.suite.newlyFailed.length === 0 ? 'None' : stop.suite.newlyFailed.length === 1 ? 'Only one' : stop.suite.newlyFailed.length} of the shop’s own ${stop.suite.total} tests notice${stop.suite.newlyFailed.length === 1 ? 's' : ''}.`}
               </p>
             )}
@@ -167,23 +136,15 @@ function Pond({ data }: { data: Landing }) {
           )}
           <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link className="btn btn-main no-underline" to="/r/currency-rounding">
-              Open the full ripple
+              See all findings
             </Link>
             <Link to="/r/currency-rounding/proof">Read the proof</Link>
           </p>
         </div>
-        <div className="relative row-start-2 min-h-[24rem] border-y border-contour lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:border-y-0 lg:border-l">
-          <MapView
-            nodes={nodes}
-            edges={data.edges}
-            selected={null}
-            ripple={moved ? ripple : null}
-            onSelect={() => {}}
-            interactive={false}
-            ringNames={!small}
-            summary={moved ? `A ripple from the rounding point. ${stop.proven} parts of the shop are proven to behave differently.` : 'Still water. No part of the shop is affected.'}
-          />
-          <p className="absolute bottom-3 right-3 max-w-[90%] bg-basin px-2 text-right text-sm text-quiet">
+        <div className="row-start-2 flex flex-col justify-center gap-5 border-y border-contour bg-basin px-4 py-6 sm:px-8 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:border-y-0 lg:border-l xl:px-12">
+          <h2 className="text-xl">What each part of the shop gets</h2>
+          <Flow found={stop.found} compact beat={at} />
+          <p className="text-sm text-quiet">
             Recorded engine output from {data.recordedAt.slice(0, 10)}, shop commit {data.commit.slice(0, 7)}
           </p>
         </div>

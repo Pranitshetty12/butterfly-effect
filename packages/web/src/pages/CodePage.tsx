@@ -69,7 +69,7 @@ export function CodePage() {
             <ul>
               {parts.map((node) => (
                 <li key={node.id} className="border-t border-contour">
-                  <Link className="flex items-center gap-2 py-1 text-sm text-fg no-underline hover:underline" to={`/r/${summary.id}?node=${encodeURIComponent(node.id)}`}>
+                  <Link className="flex items-center gap-2 py-1 text-sm text-fg no-underline hover:underline" to={`/r/${summary.id}/map?node=${encodeURIComponent(node.id)}`}>
                     <Mark label={node.label} />
                     <span className="truncate">{node.name}</span>
                     <span className="numeric ml-auto text-quiet">{node.line}</span>

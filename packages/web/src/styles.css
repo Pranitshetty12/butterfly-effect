@@ -41,9 +41,9 @@
   --contour: #2f5a69;
   --fg: #e6eeec;
   --quiet: #a3bcc1;
-  --coral: #ff8f78;
-  --gold: #e6b84f;
-  --violet: #bfaef9;
+  --coral: #fa5a44;
+  --gold: #f2d46b;
+  --violet: #a08cf0;
   --rust: #eaa0c2;
   --link: #8fd0dc;
   --removed: #4a2a2c;
@@ -58,9 +58,9 @@
   --contour: #a9bfc1;
   --fg: #0d2a36;
   --quiet: #456069;
-  --coral: #ad3417;
-  --gold: #745300;
-  --violet: #5a3ea5;
+  --coral: #b8260f;
+  --gold: #b08d00;
+  --violet: #5b45b0;
   --rust: #96305e;
   --link: #0b6475;
   --removed: #f7d9d2;
@@ -72,6 +72,10 @@
     background: var(--ink);
     color: var(--fg);
     font: 400 var(--text-base) / 1.5 var(--font-sans);
+    scroll-behavior: smooth;
+    transition:
+      background-color 250ms ease-out,
+      color 250ms ease-out;
     text-rendering: optimizeLegibility;
   }
   body {
@@ -146,7 +150,10 @@
     padding: 0.4rem 0.9rem;
     line-height: 1.4;
     background: transparent;
-    transition: background-color 120ms;
+    transition:
+      background-color 160ms,
+      color 160ms,
+      border-color 160ms;
   }
   .btn:hover:not(:disabled) {
     background: color-mix(in srgb, var(--contour) 35%, transparent);
@@ -177,6 +184,33 @@
   }
 }
 
+/* Quick loads never flash a waiting screen. */
+.appear-late {
+  animation: appear 200ms ease-out 260ms both;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Details open and close smoothly where the browser can animate to automatic height. */
+@supports (interpolate-size: allow-keywords) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 260ms cubic-bezier(0.22, 0.7, 0.24, 1),
+      content-visibility 260ms allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+  }
+}
+
 .code-string {
   color: color-mix(in srgb, var(--link) 80%, var(--fg));
 }
@@ -204,8 +238,10 @@
   font-size: 0.875rem;
   line-height: 1.25;
   padding: 0 0.2rem;
-  text-shadow: 0 0 3px var(--basin), 0 0 3px var(--basin), 0 0 6px var(--basin);
-  will-change: transform;
+  /* Hard edges instead of blur: a blurred shadow on every name is slow to paint. */
+  text-shadow: 1px 1px var(--basin), -1px 1px var(--basin), 1px -1px var(--basin), -1px -1px var(--basin);
+  contain: layout style;
+  transition: opacity 160ms ease-out;
 }
 .map-label.codey {
   font-family: var(--font-code);

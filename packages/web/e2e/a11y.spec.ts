@@ -4,9 +4,10 @@ import { expect, test } from '@playwright/test';
 const PAGES = [
   ['landing', '/'],
   ['changes', '/changes'],
-  ['impact', '/r/currency-rounding'],
-  ['impact-node', '/r/currency-rounding?node=route%3AGET%20%2Fapi%2Forders%2F%3Aid%2Finvoice'],
-  ['list', '/r/currency-rounding?view=list'],
+  ['findings', '/r/currency-rounding'],
+  ['map', '/r/currency-rounding/map'],
+  ['map-node', '/r/currency-rounding/map?node=route%3AGET%20%2Fapi%2Forders%2F%3Aid%2Finvoice'],
+  ['list', '/r/currency-rounding/map?view=list'],
   ['proof', '/r/currency-rounding/proof'],
   ['code', '/r/currency-rounding/code'],
   ['tests', '/r/currency-rounding/tests'],
@@ -40,8 +41,8 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900], [1920, 1080
   });
 }
 
-test('every control on the impact page is reachable by keyboard with a visible focus', async ({ page }) => {
-  await page.goto('/r/currency-rounding');
+test('every control on the map page is reachable by keyboard with a visible focus', async ({ page }) => {
+  await page.goto('/r/currency-rounding/map');
   await page.getByRole('heading', { name: 'The drop' }).waitFor();
   const seen = new Set<string>();
   for (let i = 0; i < 40; i++) {
@@ -54,5 +55,5 @@ test('every control on the impact page is reachable by keyboard with a visible f
     seen.add(info.name.trim());
     if (info.name) expect(info.outline, info.name).not.toBe('none');
   }
-  for (const name of ['Map', 'List', 'Filter', 'Fit', 'Save image', 'Find on the map']) expect([...seen]).toContain(name);
+  for (const name of ['Map', 'List', 'Proven only', 'Everything', 'Fit', 'Save image', 'Find on the map']) expect([...seen]).toContain(name);
 });

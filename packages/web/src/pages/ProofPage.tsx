@@ -8,7 +8,9 @@ import { request } from '../lib/api.ts';
 import type { Verdict } from '../lib/api.ts';
 import { LABELS, LABEL_ORDER, plural } from '../lib/labels.ts';
 import type { Proof } from '../lib/labels.ts';
+import { Became } from '../components/Flow.tsx';
 import { fieldChanges } from '../lib/fields.ts';
+import { fieldName } from '../lib/findings.ts';
 import { outcomeText, pretty, readable } from '../lib/values.ts';
 
 export function ProofPage() {
@@ -74,7 +76,7 @@ function ProofDetail({ proof }: { proof: Proof }) {
             {proof.reason}
           </p>
           <p className="mt-1 text-sm">
-            <Link to={`/r/${summary.id}?node=${encodeURIComponent(proof.target)}`}>Show it in the ripple</Link>
+            <Link to={`/r/${summary.id}/map?node=${encodeURIComponent(proof.target)}`}>Show it on the map</Link>
           </p>
         </div>
         {proof.label === 'PROVEN' && <VerdictButtons proof={proof} />}
@@ -137,7 +139,7 @@ function FunctionExample({ example }: { example: Extract<Example, { kind: 'funct
   return (
     <section className="flex flex-col gap-4">
       <div>
-        <h3 className="mb-2 text-xl">The smallest input</h3>
+        <h3 className="mb-2 text-xl">The smallest input that shows it</h3>
         <CodeBlock text={example.argsText} label="Smallest input" />
         {example.shrinks > 0 && example.firstArgsText !== example.argsText && (
           <p className="mt-1 break-words text-sm text-quiet">
@@ -155,6 +157,7 @@ function ScenarioExample({ example }: { example: Extract<Example, { kind: 'scena
   const shown = step ?? scenario.steps.length - 1;
   return (
     <section className="flex flex-col gap-5">
+      {step !== null && <Fields before={example.old[step]} after={example.new[step]} />}
       <div>
         <h3 className="mb-2 text-xl">The shortest way to see it</h3>
         <ol className="max-w-3xl">
@@ -177,8 +180,7 @@ function ScenarioExample({ example }: { example: Extract<Example, { kind: 'scena
       </div>
       {step !== null && (
         <div>
-          <h3 className="mb-2 text-xl">The answer</h3>
-          <Fields before={example.old[step]} after={example.new[step]} />
+          <h3 className="mb-2 text-xl">The full answers</h3>
           <SideBySide
             before={responseText(example.old[step])}
             after={responseText(example.new[step])}
@@ -225,16 +227,26 @@ function Fields({ before, after }: { before: StepAnswer | undefined; after: Step
   if (!before || !after) return null;
   const changes = fieldChanges({ status: before.status, ...asObject(readable(before.body)) }, { status: after.status, ...asObject(readable(after.body)) });
   return (
-    <dl className="mb-4 grid max-w-3xl grid-cols-[minmax(0,auto)_auto_1fr] items-baseline gap-x-5 text-lg">
-      {changes.map((change) => (
-        <div key={change.path} className="contents">
-          <dt className="text-base text-quiet">{change.path}</dt>
-          <dd className="numeric max-w-72 truncate">{pretty(change.before)}</dd>
-          <dd className="numeric truncate font-medium text-coral">{pretty(change.after)}</dd>
-        </div>
-      ))}
-    </dl>
+    <div>
+      <h3 className="mb-2 text-xl">What differs</h3>
+      <dl className="paper max-w-3xl border-l-[3px] border-l-coral">
+        {changes.slice(0, 8).map((change) => (
+          <div key={change.path} className="flex flex-wrap items-baseline justify-between gap-x-6 border-b border-contour px-4 py-2 last:border-b-0">
+            <dt className="text-quiet">{change.path === 'status' ? 'status code' : fieldName(change.path)}</dt>
+            <dd className="max-w-full text-xl">
+              <Became change={{ what: '', before: short(pretty(change.before)), after: short(pretty(change.after)) }} />
+            </dd>
+          </div>
+        ))}
+        {changes.length > 8 && <div className="px-4 py-2 text-sm text-quiet">and {changes.length - 8} more fields</div>}
+      </dl>
+    </div>
   );
+}
+
+function short(text: string): string {
+  const flat = text.replace(/\s+/g, ' ');
+  return flat.length > 60 ? `${flat.slice(0, 59)}…` : flat;
 }
 
 type StepAnswer = Extract<Example, { kind: 'scenario' }>['old'][number];
