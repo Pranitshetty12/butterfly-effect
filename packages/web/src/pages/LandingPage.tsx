@@ -1,9 +1,10 @@
+import { AnimatePresence, motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { LabelTag } from '../components/Mark.tsx';
 import { Problem, Waiting } from '../components/State.tsx';
 import { useApi } from '../lib/api.ts';
-import { useMedia, useRipple } from '../lib/hooks.ts';
+import { useMedia, useReducedMotion, useRipple } from '../lib/hooks.ts';
 import { LABELS, LABEL_ORDER } from '../lib/labels.ts';
 import type { Label } from '../lib/labels.ts';
 import { MapView } from '../map/MapView.tsx';
@@ -39,6 +40,20 @@ export function LandingPage() {
   if (error) return <Problem error={error} retry={reload} />;
   if (!data) return <Waiting what="Waiting for still water" />;
   return <Pond data={data} />;
+}
+
+/** A figure that slides down when it changes, so the eye lands on what moved. */
+function Moving({ value, moved }: { value: string; moved: boolean }) {
+  const reduced = useReducedMotion();
+  return (
+    <span className={`relative inline-block ${moved ? 'font-bold text-coral' : ''}`}>
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span key={value} className="inline-block" initial={reduced ? false : { y: '-0.7em', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { y: '0.7em', opacity: 0 }} transition={{ duration: 0.35, delay: 0.3 }}>
+          {value}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
 }
 
 function Pond({ data }: { data: Landing }) {
@@ -129,7 +144,9 @@ function Pond({ data }: { data: Landing }) {
                       <td className="py-1.5">{line.description}</td>
                       <td className="text-right">{line.net}</td>
                       <td className="text-right">{line.tax}</td>
-                      <td className={`text-right ${moved ? 'font-bold text-coral' : ''}`}>{moved ? paper.new.lines[i]?.tax : line.tax}</td>
+                      <td className="text-right">
+                        <Moving moved={moved && paper.new.lines[i]?.tax !== line.tax} value={moved ? (paper.new.lines[i]?.tax ?? '') : line.tax} />
+                      </td>
                     </tr>
                   ))}
                   <tr className="border-t border-contour font-medium">
@@ -137,7 +154,9 @@ function Pond({ data }: { data: Landing }) {
                       Total
                     </td>
                     <td className="text-right">{paper.old.total}</td>
-                    <td className={`text-right ${moved ? 'font-bold text-coral' : ''}`}>{moved ? paper.new.total : paper.old.total}</td>
+                    <td className="text-right">
+                      <Moving moved={moved && paper.new.total !== paper.old.total} value={moved ? paper.new.total : paper.old.total} />
+                    </td>
                   </tr>
                 </tbody>
               </table>

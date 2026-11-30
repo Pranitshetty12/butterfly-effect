@@ -189,7 +189,7 @@ export class RippleMap {
   fit(now = false): void {
     const { width, height } = this.size;
     // Names hang off the sides of the chart, so wide maps keep room for them.
-    const side = width > 900 ? 150 : width > 560 ? 90 : 10;
+    const side = width > 640 ? 140 : width > 480 ? 90 : 10;
     const scale = Math.max(MIN_SCALE, Math.min(width - side * 2, height - 24) / (2 * this.#layout.radius));
     this.#target = { x: 0, y: 0, scale };
     if (now || !this.#animate) this.#camera = { ...this.#target };
