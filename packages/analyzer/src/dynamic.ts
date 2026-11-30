@@ -6,7 +6,8 @@ export function dynamicSyntax(node: ts.Node, checker: ts.TypeChecker): { kind: B
   if (ts.isNewExpression(node) && node.expression.getText() === 'Function') return { kind: 'eval', detail: 'new Function(...)' };
   if (ts.isDecorator(node)) return { kind: 'reflection', detail: 'decorator' };
   if (!ts.isCallExpression(node)) return null;
-  const callee = node.expression;
+  let callee: ts.Expression = node.expression;
+  while (ts.isNonNullExpression(callee) || ts.isParenthesizedExpression(callee)) callee = callee.expression;
   if (callee.kind === ts.SyntaxKind.ImportKeyword) {
     const target = node.arguments[0];
     return target && ts.isStringLiteralLike(target) ? null : { kind: 'dynamic-import', detail: 'import() of a computed path' };
