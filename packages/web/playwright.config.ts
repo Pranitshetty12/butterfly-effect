@@ -8,7 +8,8 @@ export default defineConfig({
   retries: 0,
   workers: process.env.CI ? 2 : 1,
   reporter: [['list']],
-  use: { baseURL: 'http://localhost:4411', trace: 'retain-on-failure', permissions: ['clipboard-read', 'clipboard-write'] },
+  // CHANNEL=chrome measures with the installed browser and a real graphics card.
+  use: { ...(process.env.CHANNEL ? { channel: process.env.CHANNEL, headless: process.env.HEADED === undefined } : {}), baseURL: 'http://localhost:4411', trace: 'retain-on-failure', permissions: ['clipboard-read', 'clipboard-write'] },
   webServer: {
     command: 'node --no-warnings ../api/src/server.ts',
     url: 'http://localhost:4411/api/reports',
