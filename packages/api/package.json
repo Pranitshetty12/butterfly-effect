@@ -1,0 +1,17 @@
+{
+  "name": "@butterfly/api",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": "./src/app.ts",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "start": "node src/server.ts"
+  },
+  "dependencies": {
+    "@butterfly/analyzer": "workspace:*",
+    "@butterfly/runner": "workspace:*",
+    "@fastify/static": "^11.0.0",
+    "fastify": "5.12.8"
+  }
+}
