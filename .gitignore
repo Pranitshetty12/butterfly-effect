@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.butterfly/
+*.tsbuildinfo
+coverage/
+test-results/
+playwright-report/
+.env
+.env.*
+*.sqlite
+*.sqlite-*
+.DS_Store
+demo-shop/src/generated/
