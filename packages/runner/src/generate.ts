@@ -22,13 +22,18 @@ export function boundaryNumbers(interesting: readonly number[]): number[] {
   return [...out].slice(0, 120);
 }
 
+/** The first few interesting numbers come from the change itself and deserve the most attention. */
+const FOCUS = 5;
+
 function numbers(interesting: readonly number[]): fc.Arbitrary<number> {
   const special = boundaryNumbers(interesting);
+  const focus = boundaryNumbers(interesting.slice(0, FOCUS));
   const fractions = special.filter((value) => !Number.isInteger(value) && Math.abs(value) < 1);
   return fc.oneof(
     { withCrossShrink: true },
     { weight: 3, arbitrary: fc.integer({ min: 0, max: 20 }) },
     { weight: 3, arbitrary: fc.constantFrom(...special) },
+    { weight: 3, arbitrary: fc.constantFrom(...focus) },
     { weight: 3, arbitrary: fc.integer({ min: 0, max: 200_000 }) },
     { weight: 2, arbitrary: fc.integer({ min: 0, max: 4_000 }).map((n) => n / 8) },
     { weight: 2, arbitrary: fc.integer({ min: 0, max: 400_000 }).map((n) => n / 1000) },
@@ -91,10 +96,55 @@ export function arbitraryFor(shape: TypeShape, target: Pick<FunctionTarget, 'int
   }
 }
 
+interface Leaf {
+  kind: 'number' | 'date';
+  value: unknown;
+  set: (value: unknown) => void;
+}
+
+/** Every plain number and date inside a generated value. Literal types are left alone. */
+function leaves(shape: TypeShape, value: unknown, set: (value: unknown) => void, out: Leaf[]): void {
+  switch (shape.t) {
+    case 'number':
+      if (typeof value === 'number') out.push({ kind: 'number', value, set });
+      return;
+    case 'date':
+      if (value instanceof Date) out.push({ kind: 'date', value, set });
+      return;
+    case 'union':
+      for (const option of shape.of) if (option.t === 'number' || option.t === 'date' || option.t === 'object') leaves(option, value, set, out);
+      return;
+    case 'array':
+      if (Array.isArray(value)) value.forEach((item, i) => leaves(shape.of, item, (next) => (value[i] = next), out));
+      return;
+    case 'object':
+      if (typeof value === 'object' && value !== null) {
+        const object = value as Record<string, unknown>;
+        for (const prop of shape.props) if (prop.name in object) leaves(prop.shape, object[prop.name], (next) => (object[prop.name] = next), out);
+      }
+      return;
+    default:
+  }
+}
+
+/** Makes two values of the same kind equal. Comparisons change behavior exactly there. */
+export function equalise(target: FunctionTarget, args: unknown[], a: number, b: number): unknown[] {
+  const copy = structuredClone(args);
+  const found: Leaf[] = [];
+  target.params.forEach((param, i) => leaves(param.shape, copy[i], (next) => (copy[i] = next), found));
+  if (found.length < 2) return copy;
+  const from = found[a % found.length]!;
+  const others = found.filter((leaf) => leaf !== from && leaf.kind === from.kind);
+  if (others.length > 0) others[b % others.length]!.set(from.value);
+  return copy;
+}
+
 export function argumentsFor(target: FunctionTarget): fc.Arbitrary<unknown[]> {
   const parts = target.params.map((param) => {
     const arbitrary = arbitraryFor(param.shape, target);
     return param.optional ? fc.option(arbitrary, { nil: undefined }) : arbitrary;
   });
-  return fc.tuple(...parts) as unknown as fc.Arbitrary<unknown[]>;
+  const plain = fc.tuple(...parts) as unknown as fc.Arbitrary<unknown[]>;
+  const equal = fc.tuple(plain, fc.nat(999), fc.nat(999)).map(([args, a, b]) => equalise(target, args, a, b));
+  return fc.oneof({ weight: 3, arbitrary: plain }, { weight: 1, arbitrary: equal });
 }
