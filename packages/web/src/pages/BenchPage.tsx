@@ -57,7 +57,7 @@ export function BenchPage() {
         Made-up graph of {count} parts, used only to measure drawing speed. <code id="bench-result">{result || 'measuring'}</code>
       </p>
       <div className="relative min-h-[70dvh] flex-1">
-        <MapView ref={map} nodes={data.nodes} edges={data.edges} selected={null} progress={1} onSelect={() => {}} minimap summary={`A made-up graph of ${count} parts.`} />
+        <MapView ref={map} nodes={data.nodes} edges={data.edges} selected={null} onSelect={() => {}} minimap summary={`A made-up graph of ${count} parts.`} />
       </div>
     </div>
   );

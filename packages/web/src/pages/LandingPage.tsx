@@ -4,9 +4,10 @@ import { Link } from 'react-router';
 import { LabelTag } from '../components/Mark.tsx';
 import { Problem, Waiting } from '../components/State.tsx';
 import { useApi } from '../lib/api.ts';
-import { useMedia, useReducedMotion, useRipple } from '../lib/hooks.ts';
+import { useMedia, useReducedMotion } from '../lib/hooks.ts';
 import { LABELS, LABEL_ORDER } from '../lib/labels.ts';
 import type { Label } from '../lib/labels.ts';
+import { useRipple } from '../lib/ripple.ts';
 import { MapView } from '../map/MapView.tsx';
 import type { MapEdge, MapNode } from '../map/ripple-map.ts';
 
@@ -122,7 +123,7 @@ function Pond({ data }: { data: Landing }) {
             )}
           </div>
           {paper && (
-            <div className={`paper max-w-[34rem] p-4 transition-opacity ${moved ? '' : 'opacity-60'}`}>
+            <div className="paper max-w-[34rem] p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                 <h2 className="text-xl">Invoice {paper.old.number}</h2>
                 <span className="text-sm text-quiet">
@@ -174,7 +175,7 @@ function Pond({ data }: { data: Landing }) {
             nodes={nodes}
             edges={data.edges}
             selected={null}
-            progress={moved ? ripple.progress : 1}
+            ripple={moved ? ripple : null}
             onSelect={() => {}}
             interactive={false}
             ringNames={!small}

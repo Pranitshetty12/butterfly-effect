@@ -45,7 +45,7 @@ export function Shell() {
           <NavLink to="/evaluation" className={link}>
             Evaluation
           </NavLink>
-          <button className="btn px-2.5 py-0.5 text-sm" onClick={palette.open} aria-label="Search and commands">
+          <button className="btn px-2.5 py-0.5 text-sm" onClick={palette.open}>
             Search <kbd className="hidden sm:inline">Ctrl K</kbd>
           </button>
           <button className="btn px-2 py-0.5" onClick={toggleTheme} aria-label="Switch between dark and light">

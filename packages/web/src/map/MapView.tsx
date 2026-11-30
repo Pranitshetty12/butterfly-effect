@@ -2,6 +2,7 @@ import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import type { Ref } from 'react';
 import { useReducedMotion } from '../lib/hooks.ts';
 import { RINGS } from '../lib/labels.ts';
+import type { Ripple } from '../lib/ripple.ts';
 import { Minimap } from './Minimap.tsx';
 import { RippleMap } from './ripple-map.ts';
 import type { Camera, LabelSpot, MapEdge, MapNode } from './ripple-map.ts';
@@ -17,7 +18,8 @@ export interface MapViewProps {
   nodes: MapNode[];
   edges: readonly MapEdge[];
   selected: string | null;
-  progress: number;
+  /** Without one the chart shows the finished ripple. */
+  ripple?: Ripple | null;
   filter?: ((node: MapNode) => boolean) | undefined;
   onSelect: (id: string | null) => void;
   /** Accessible summary of what the picture shows. */
@@ -28,7 +30,7 @@ export interface MapViewProps {
   ref?: Ref<MapHandle>;
 }
 
-export function MapView({ nodes, edges, selected, progress, filter, onSelect, summary, minimap = false, interactive = true, ringNames = true, ref }: MapViewProps) {
+export function MapView({ nodes, edges, selected, ripple = null, filter, onSelect, summary, minimap = false, interactive = true, ringNames = true, ref }: MapViewProps) {
   const host = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   const rings = useRef<HTMLDivElement>(null);
@@ -118,7 +120,11 @@ export function MapView({ nodes, edges, selected, progress, filter, onSelect, su
   useEffect(() => map.current?.setData(nodes, edges), [nodes, edges, reduced]);
   useEffect(() => map.current?.setFilter(filter ?? (() => true)), [filter, nodes, reduced]);
   useEffect(() => map.current?.setSelected(selected), [selected, nodes, reduced]);
-  useEffect(() => map.current?.setProgress(progress), [progress, reduced]);
+  useEffect(() => {
+    const apply = (): void => map.current?.setProgress(ripple ? ripple.progress() : 1);
+    apply();
+    return ripple?.subscribe(apply);
+  }, [ripple, reduced]);
 
   const onKey = (event: React.KeyboardEvent): void => {
     const instance = map.current;
