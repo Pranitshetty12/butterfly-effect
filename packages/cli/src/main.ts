@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { compareRevisions } from '@butterfly/analyzer';
-import { htmlReport, staticReport } from '@butterfly/runner';
+import { analyzeChange, htmlReport } from '@butterfly/runner';
 import type { Report } from '@butterfly/runner';
 import { USAGE, UsageError, parse } from './args.ts';
 import type { AnalyzeOptions } from './args.ts';
@@ -26,8 +25,16 @@ export async function run(argv: readonly string[]): Promise<number> {
     return 2;
   }
   try {
-    const comparison = await compareRevisions(options.repo, options.base, options.head, options.project);
-    const report = staticReport(comparison, { base: options.base, head: options.head });
+    const report = await analyzeChange({
+      repo: options.repo,
+      base: options.base,
+      head: options.head,
+      prefix: options.project,
+      staticOnly: options.staticOnly,
+      onProgress: (_stage, detail) => {
+        if (process.stderr.isTTY) process.stderr.write(`${printable(detail)}\n`);
+      },
+    });
     if (options.json) writeFileSync(options.json, JSON.stringify(report));
     if (options.html) writeFileSync(options.html, htmlReport(report));
     if (options.summary) appendFileSync(options.summary, markdownSummary(report));
