@@ -1,0 +1,26 @@
+[
+ {
+  "case": "h08-gone",
+  "target": "route:PATCH /api/customers/:id",
+  "verdict": "real difference",
+  "example": "[{\"method\":\"PATCH\",\"url\":\"/api/customers/5\",\"body\":{\"company\":null}}]",
+  "old": "{\"out\":[[404,\"{\\\"code\\\":\\\"not-found\\\",\\\"message\\\":\\\"Customer 5 was not found\\\"}\"]],\"rows\":{\"Cart\":[\"{\\\"id\\\": 1, \\\"customerId\\\": 1, \\\"discountCode\\\": null}\",\"{\\\"id\\\": 2, \\\"customerId\\\": 2, \\\"discountCo",
+  "new": "{\"out\":[[410,\"{\\\"code\\\":\\\"not-found\\\",\\\"message\\\":\\\"Customer 5 was not found\\\"}\"]],\"rows\":{\"Cart\":[\"{\\\"id\\\": 1, \\\"customerId\\\": 1, \\\"discountCode\\\": null}\",\"{\\\"id\\\": 2, \\\"customerId\\\": 2, \\\"discountCo"
+ },
+ {
+  "case": "h08-gone",
+  "target": "route:GET /api/carts/:id",
+  "verdict": "real difference",
+  "example": "[{\"method\":\"GET\",\"url\":\"/api/carts/5\"}]",
+  "old": "{\"out\":[[404,\"{\\\"code\\\":\\\"not-found\\\",\\\"message\\\":\\\"Cart 5 was not found\\\"}\"]],\"rows\":{\"Cart\":[\"{\\\"id\\\": 1, \\\"customerId\\\": 1, \\\"discountCode\\\": null}\",\"{\\\"id\\\": 2, \\\"customerId\\\": 2, \\\"discountCode\\\"",
+  "new": "{\"out\":[[410,\"{\\\"code\\\":\\\"not-found\\\",\\\"message\\\":\\\"Cart 5 was not found\\\"}\"]],\"rows\":{\"Cart\":[\"{\\\"id\\\": 1, \\\"customerId\\\": 1, \\\"discountCode\\\": null}\",\"{\\\"id\\\": 2, \\\"customerId\\\": 2, \\\"discountCode\\\""
+ },
+ {
+  "case": "h08-gone",
+  "target": "route:PUT /api/carts/:id/items/:sku",
+  "verdict": "real difference",
+  "example": "[{\"method\":\"PUT\",\"url\":\"/api/carts/5/items/LMP-01\",\"body\":{\"quantity\":1}}]",
+  "old": "{\"out\":[[404,\"{\\\"code\\\":\\\"not-found\\\",\\\"message\\\":\\\"Cart 5 was not found\\\"}\"]],\"rows\":{\"Cart\":[\"{\\\"id\\\": 1, \\\"customerId\\\": 1, \\\"discountCode\\\": null}\",\"{\\\"id\\\": 2, \\\"customerId\\\": 2, \\\"discountCode\\\"",
+  "new": "{\"out\":[[410,\"{\\\"code\\\":\\\"not-found\\\",\\\"message\\\":\\\"Cart 5 was not found\\\"}\"]],\"rows\":{\"Cart\":[\"{\\\"id\\\": 1, \\\"customerId\\\": 1, \\\"discountCode\\\": null}\",\"{\\\"id\\\": 2, \\\"customerId\\\": 2, \\\"discountCode\\\""
+ }
+]
