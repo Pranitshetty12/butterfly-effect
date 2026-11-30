@@ -24,7 +24,10 @@ export function ImpactPage() {
   const [hidden, setHidden] = useState<Set<Label>>(new Set());
   const [filters, setFilters] = useState(false);
   const ripple = useRipple(2800, summary.id);
-  const selected = params.get('node');
+  // Kept here as well as in the address, so quick key presses never act on an old selection.
+  const [selected, setSelected] = useState(params.get('node'));
+  const address = params.get('node');
+  useEffect(() => setSelected(address), [address]);
   const view = params.get('view') === 'list' ? 'list' : 'map';
 
   const update = useCallback(
@@ -40,7 +43,13 @@ export function ImpactPage() {
       ),
     [setParams],
   );
-  const select = useCallback((id: string | null) => update('node', id), [update]);
+  const select = useCallback(
+    (id: string | null) => {
+      setSelected(id);
+      update('node', id);
+    },
+    [update],
+  );
 
   const changed = useMemo(() => new Set(report.changes.map((change) => change.id)), [report]);
   const nodes = useMemo<MapNode[]>(
