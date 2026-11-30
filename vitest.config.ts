@@ -2,6 +2,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
+    maxWorkers: 2,
     projects: [
       { test: { name: 'unit', include: ['packages/*/test/**/*.test.{ts,tsx}'], exclude: ['**/*.container.test.ts', '**/node_modules/**'], testTimeout: 30_000 } },
       {
