@@ -5,6 +5,7 @@ import { LabelTag } from '../components/Mark.tsx';
 import { Problem, Waiting } from '../components/State.tsx';
 import { useApi } from '../lib/api.ts';
 import { Flow } from '../components/Flow.tsx';
+import { StopSlider } from '../components/StopSlider.tsx';
 import type { Findings } from '../lib/findings.ts';
 import { useReducedMotion } from '../lib/hooks.ts';
 import { LABELS, LABEL_ORDER } from '../lib/labels.ts';
@@ -78,28 +79,7 @@ function Pond({ data }: { data: Landing }) {
                 <span className="text-quiet">export const</span> ROUNDING_POINT = <b className="text-lg sm:text-xl">{stop.value.toFixed(3).replace(/0$/, '')}</b>;
               </code>
             </pre>
-            <input
-              id="drop"
-              type="range"
-              min={0}
-              max={data.stops.length - 1}
-              step={1}
-              value={at}
-              onChange={(event) => setAt(Number(event.target.value))}
-              className="h-8 w-full accent-fg"
-              aria-valuetext={`${stop.value}`}
-              list="stops"
-            />
-            <datalist id="stops">
-              {data.stops.map((item, i) => (
-                <option key={item.value} value={i} />
-              ))}
-            </datalist>
-            <div className="numeric flex justify-between text-sm text-quiet" aria-hidden="true">
-              {data.stops.map((item) => (
-                <span key={item.value}>{item.value}</span>
-              ))}
-            </div>
+            <StopSlider id="drop" stops={data.stops.map((item) => item.value)} value={at} onChange={setAt} />
           </div>
         </div>
         <div className="flex flex-col gap-5 px-4 pb-6 pt-5 sm:px-8 lg:col-start-1 lg:pt-0 lg:row-start-3 xl:px-12">
@@ -162,7 +142,7 @@ function Pond({ data }: { data: Landing }) {
           </p>
         </div>
         <div className="row-start-2 flex flex-col justify-center gap-5 border-y border-contour bg-basin px-4 py-6 sm:px-8 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:border-y-0 lg:border-l xl:px-12">
-          <h2 className="text-xl">{moved ? 'Seven parts of the shop. Coral ones now show something else.' : 'Seven parts of a small shop, all as they were.'}</h2>
+          <h2 className="text-xl">What people see in each part of the shop</h2>
           <Flow found={stop.found} compact beat={at} />
           <p className="text-sm text-quiet">
             Recorded engine output from {data.recordedAt.slice(0, 10)}, shop commit {data.commit.slice(0, 7)}
