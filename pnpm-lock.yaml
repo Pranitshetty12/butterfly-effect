@@ -270,6 +270,9 @@ importers:
       '@axe-core/playwright':
         specifier: 4.14.1
         version: 4.14.1(playwright-core@1.65.1)
+      '@butterfly/runner':
+        specifier: workspace:*
+        version: link:../runner
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
