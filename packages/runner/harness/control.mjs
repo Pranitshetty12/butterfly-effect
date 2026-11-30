@@ -44,8 +44,8 @@ crypto.randomInt = (min, max, callback) => {
   queueMicrotask(() => callback(null, value));
   return undefined;
 };
-crypto.getRandomValues = fill;
 crypto.randomFillSync = fill;
+Object.defineProperty(crypto, 'getRandomValues', { value: fill, configurable: true, enumerable: true });
 syncBuiltinESMExports();
 Object.defineProperty(globalThis.crypto, 'randomUUID', { value: uuid, configurable: true });
 Object.defineProperty(globalThis.crypto, 'getRandomValues', { value: fill, configurable: true });
