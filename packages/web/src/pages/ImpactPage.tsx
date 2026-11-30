@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router';
 import { NodePanel, OverviewPanel } from './ImpactPanels.tsx';
 import { useReport } from './report-context.tsx';
 import { Mark } from '../components/Mark.tsx';
-import { useCommands } from '../components/Palette.tsx';
+
 import { essentialNodes } from '../lib/findings.ts';
 import { useMedia } from '../lib/hooks.ts';
 import { LABELS, LABEL_ORDER, RINGS, where } from '../lib/labels.ts';
@@ -69,11 +69,6 @@ export function ImpactPage() {
     [report, layers, changed, everything, essential, address],
   );
   const filter = useCallback((node: MapNode) => !hidden.has(node.label) || node.changed, [hidden]);
-  const commands = useMemo(
-    () => report.nodes.filter((node) => node.kind !== 'type').map((node) => ({ id: node.id, name: node.name, hint: `${LABELS[node.label].text}, ${where(node) || node.kind}`, run: () => select(node.id) })),
-    [report, select],
-  );
-  useCommands('nodes', commands);
 
   useEffect(() => {
     if (selected) panel.current?.scrollTo({ top: 0 });

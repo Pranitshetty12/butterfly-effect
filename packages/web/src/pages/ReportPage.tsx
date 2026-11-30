@@ -1,12 +1,13 @@
 import { motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
-import { NavLink, Outlet, useLocation, useParams } from 'react-router';
+import { NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router';
 
+import { useCommands } from '../components/Palette.tsx';
 import { Problem, Waiting } from '../components/State.tsx';
 import { useApi } from '../lib/api.ts';
 import type { Loaded } from '../lib/api.ts';
 import { useReducedMotion, useTitle } from '../lib/hooks.ts';
-import { plural } from '../lib/labels.ts';
+import { LABELS, plural, where } from '../lib/labels.ts';
 import { download, shareImage } from '../lib/share.ts';
 import { ReportContext } from './report-context.tsx';
 
@@ -19,6 +20,15 @@ export function ReportPage() {
   useTitle(data?.summary.title ?? 'Report');
   useEffect(() => setSharing(''), [id]);
   const context = useMemo(() => (data ? { ...data, reload, nodes: new Map(data.report.nodes.map((node) => [node.id, node])) } : null), [data, reload]);
+  const navigate = useNavigate();
+  const commands = useMemo(
+    () =>
+      (data?.report.nodes ?? [])
+        .filter((node) => node.kind !== 'type')
+        .map((node) => ({ id: node.id, name: node.name, hint: `${LABELS[node.label].text}, ${where(node) || node.kind}`, run: () => void navigate(`/r/${id}/map?node=${encodeURIComponent(node.id)}`) })),
+    [data, id, navigate],
+  );
+  useCommands('nodes', commands);
   if (error) return <Problem error={error} retry={reload} />;
   if (!context) return <Waiting what="Reading the chart" />;
   const { summary, report } = context;
