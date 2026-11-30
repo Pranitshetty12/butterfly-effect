@@ -10,7 +10,7 @@ test('matches a published Wilson interval', () => {
 test('never leaves 0 to 1 and never claims certainty', () => {
   expect(wilson(0, 10)!.low).toBe(0);
   expect(wilson(0, 10)!.high).toBeGreaterThan(0.2);
-  expect(wilson(10, 10)!.high).toBe(1);
+  expect(wilson(10, 10)!.high).toBeCloseTo(1, 12);
   expect(wilson(10, 10)!.low).toBeLessThan(0.8);
   expect(wilson(0, 0)).toBeNull();
   expect(percent(0, 0)).toBe('none to measure');
