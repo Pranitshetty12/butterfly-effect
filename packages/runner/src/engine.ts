@@ -3,10 +3,11 @@ import type { Analysis, Comparison, FunctionTarget } from '@butterfly/analyzer';
 import { DependencyError, prepareImage } from './dependencies.ts';
 import { dockerAvailable } from './docker.ts';
 import { proveFunction } from './functions.ts';
-import { staticReport } from './report.ts';
+import { rankTests, staticReport } from './report.ts';
 import type { Proof, Report, ReportNode } from './report.ts';
 import { parseRecording, planScenarios } from './requests.ts';
 import { Sandbox, removeStaleRuns } from './sandbox.ts';
+import { routeEdges, runTests, testEdges, withObserved } from './runtime.ts';
 import { ScenarioRunner, proveScenarios } from './scenarios.ts';
 import type { TarEntry } from './tar.ts';
 
@@ -119,8 +120,9 @@ export async function analyzeChange(request: AnalyzeRequest): Promise<Report> {
     }
   };
   progress('static', 'Comparing the two revisions');
-  const comparison = await timed('static', () => compareRevisions(request.repo, request.base, request.head, request.prefix ?? ''));
-  const report = staticReport(comparison, { base: request.base, head: request.head });
+  let comparison = await timed('static', () => compareRevisions(request.repo, request.base, request.head, request.prefix ?? ''));
+  const revs = { base: request.base, head: request.head };
+  let report = staticReport(comparison, revs);
   report.timings = timings;
   if (request.staticOnly) return report;
   report.mode = 'full';
@@ -150,6 +152,28 @@ export async function analyzeChange(request: AnalyzeRequest): Promise<Report> {
     await timed('containers', () => sandbox.start({ old: { image: oldImage, files: oldFiles }, new: { image: newImage, files: newFiles } }));
     const channels = { old: sandbox.channel('old'), new: sandbox.channel('new') };
     await Promise.all([channels.old.ready, channels.new.ready]);
+    const database = await timed('database', () => prepareDatabase(sandbox, comparison, (text) => progress('database', text)));
+
+    progress('runtime', 'Running the existing tests on both versions');
+    await timed('runtime', async () => {
+      const observed = await observeTests(sandbox, comparison, database === null);
+      if (observed.edges.length > 0) {
+        comparison = withObserved(comparison, observed.edges);
+        report = staticReport(comparison, revs);
+        report.mode = 'full';
+        report.timings = timings;
+      }
+      report.suite = observed.suite;
+      report.runtime = observed.runtime;
+      const changed = new Set(comparison.changes.map((change) => change.id));
+      const ran = new Set(observed.edges.filter((edge) => changed.has(edge.from)).map((edge) => edge.to));
+      // A changed constant never runs by itself, so the functions that read it stand in for it.
+      for (const edge of comparison.graph.edges) {
+        if (!changed.has(edge.from) || edge.kind !== 'references') continue;
+        for (const seen of observed.edges) if (seen.from === edge.to) ran.add(seen.to);
+      }
+      report.tests = rankTests(report.nodes.filter((node) => node.kind === 'test'), ran);
+    });
     report.sandbox = { status: 'used', detail: 'Both versions ran in separate containers without internet' };
 
     const { targets, refused } = functionTargets(comparison, report.nodes);
@@ -166,7 +190,7 @@ export async function analyzeChange(request: AnalyzeRequest): Promise<Report> {
     const impacted = new Set(report.nodes.filter((node) => node.kind === 'route' && node.label !== 'NO KNOWN PATH').map((node) => node.id));
     if (impacted.size > 0) {
       await timed('api', async () => {
-        const failure = await proveApi(sandbox, channels, comparison, report, impacted, request, (text) => progress('api', text));
+        const failure = database ?? (await proveApi(sandbox, channels, comparison, report, impacted, request, (text) => progress('api', text)));
         if (failure) markUnknown(report, (node) => impacted.has(node.id), failure);
       });
     } else if (!config.app) {
@@ -192,18 +216,10 @@ export async function analyzeChange(request: AnalyzeRequest): Promise<Report> {
   return report;
 }
 
-async function proveApi(
-  sandbox: Sandbox,
-  channels: ConstructorParameters<typeof ScenarioRunner>[1],
-  comparison: Comparison,
-  report: Report,
-  impacted: ReadonlySet<string>,
-  request: AnalyzeRequest,
-  progress: (text: string) => void,
-): Promise<string | null> {
+/** Generates the database client and both templates. Returns why it could not, or null. */
+async function prepareDatabase(sandbox: Sandbox, comparison: Comparison, progress: (text: string) => void): Promise<string | null> {
   const { project } = comparison.base;
   const { config } = project;
-  if (!config.app) return 'No app is configured, so requests could not be replayed.';
   if (!config.prisma) return 'No database is configured, so requests could not be replayed.';
   progress('Generating the database client');
   for (const side of ['old', 'new'] as const) {
@@ -218,9 +234,47 @@ async function proveApi(
   progress('Building identical databases');
   try {
     await sandbox.startDatabase(plan);
+    return null;
   } catch (error) {
     return `The database could not be prepared: ${(error as Error).message.split('\n')[0]}`;
   }
+}
+
+async function observeTests(sandbox: Sandbox, comparison: Comparison, hasDatabase: boolean) {
+  const skipped = (status: 'skipped' | 'failed', detail: string) => ({ edges: [], suite: null, runtime: { status, detail, observedEdges: 0 } });
+  if (!/"vitest"\s*:/.test(comparison.base.project.files.get('package.json') ?? '')) return skipped('skipped', 'The project does not use Vitest');
+  const url = async (side: 'old' | 'new'): Promise<string | null> => {
+    if (!hasDatabase) return null;
+    await sandbox.createDatabases(side, [`${side}_tests`]);
+    return sandbox.url(side, `${side}_tests`);
+  };
+  const old = await runTests(sandbox, 'old', comparison.base, true, await url('old'));
+  const next = await runTests(sandbox, 'new', comparison.head, false, await url('new'));
+  if (hasDatabase) await sandbox.drop(['old_tests', 'new_tests']);
+  if ('error' in old) return skipped('failed', `The tests could not run on the old version: ${old.error}`);
+  const edges = testEdges(old, comparison.base);
+  const failed = (run: typeof old): string[] => run.results.filter((item) => item.state === 'failed').map((item) => item.id);
+  const oldFailed = failed(old);
+  const suite = 'error' in next ? null : { total: next.results.length, oldFailed, newlyFailed: failed(next).filter((id) => !oldFailed.includes(id)) };
+  return {
+    edges,
+    suite,
+    runtime: { status: 'observed' as const, detail: `${old.results.length} tests ran with per-test coverage`, observedEdges: edges.length },
+  };
+}
+
+async function proveApi(
+  sandbox: Sandbox,
+  channels: ConstructorParameters<typeof ScenarioRunner>[1],
+  comparison: Comparison,
+  report: Report,
+  impacted: ReadonlySet<string>,
+  request: AnalyzeRequest,
+  progress: (text: string) => void,
+): Promise<string | null> {
+  const { project } = comparison.base;
+  const { config } = project;
+  if (!config.app) return 'No app is configured, so requests could not be replayed.';
   const recorded = config.recordings.flatMap((path) => parseRecording(project.files.get(path) ?? ''));
   const interesting = interestingNumbers([comparison.base, comparison.head], comparison.changes.map((change) => change.id));
   const scenarios = planScenarios(comparison.head.routes, recorded, impacted, interesting, request.generatedScenarios);
@@ -228,7 +282,31 @@ async function proveApi(
   const result = await proveScenarios(runner, config, comparison.head.routes, impacted, scenarios, progress);
   if (result.failure) return result.failure;
   applyProofs(report, result.proofs);
+  noteExecuted(report, routeEdges(result.hits, comparison.head));
   return null;
+}
+
+/** Code that ran while requests were compared has been looked at, even if it cannot be called alone. */
+function noteExecuted(report: Report, edges: ReturnType<typeof routeEdges>): void {
+  const nodes = new Map(report.nodes.map((node) => [node.id, node]));
+  const known = new Set(report.edges.map((edge) => `${edge.from}|${edge.to}|${edge.kind}`));
+  const routes = new Map<string, Set<string>>();
+  for (const edge of edges) {
+    if (!nodes.has(edge.from) || !nodes.has(edge.to)) continue;
+    if (!known.has(`${edge.from}|${edge.to}|${edge.kind}`)) report.edges.push(edge);
+    routes.set(edge.from, (routes.get(edge.from) ?? new Set()).add(edge.to));
+    report.runtime.observedEdges++;
+  }
+  for (const [id, seen] of routes) {
+    const node = nodes.get(id)!;
+    if (node.executed) continue;
+    node.executed = true;
+    if (node.label !== 'POSSIBLE') continue;
+    const proven = [...seen].some((route) => nodes.get(route)?.label === 'PROVEN');
+    node.reason = proven
+      ? 'It ran inside a route whose behavior was proven to change. It was not isolated on its own.'
+      : `It ran while ${seen.size} route${seen.size === 1 ? '' : 's'} answered, and no difference was found there.`;
+  }
 }
 
 function markUnknown(report: Report, match: (node: ReportNode) => boolean, reason: string): void {
