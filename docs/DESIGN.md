@@ -22,6 +22,25 @@ Nautical charts already solved this problem: many small marks, depth as rings (i
 
 Coral never appears on a button, link or decoration. If you see coral, something was proven.
 
+### Second palette
+The first coral and gold looked alike: 12.6 apart for ordinary vision and 2.6 for protan vision in the light theme, where 15 and 8 are the least that works. That made proven and possible hard to tell apart at a glance. Both themes were chosen again by computation:
+
+| Token | Dark | Light | Closest pair, colour-blind vision |
+| --- | --- | --- | --- |
+| `coral` | `#fa5a44` | `#b8260f` | 17.6 dark, 14.3 light |
+| `gold` | `#f2d46b` | `#b08d00` | |
+| `violet` | `#a08cf0` | `#5b45b0` | |
+
+Text no longer takes a label's colour. The mark beside it does.
+
+## Findings first
+The map was beautiful and hard to read: 250 marks, none of which said what happened. Every report now opens on one sentence and one picture that reads left to right: what you changed, which functions answer differently, and which product areas it reaches, each with the value before and after. The map comes later, and starts with only what is proven. `lib/findings.ts` builds this from the report and adds nothing to it. Whole cents are shown as money; no other value is altered.
+
+The wording is careful. React code is not executed, so a product area is *reached* by a changed answer. It is never said to have been seen changing on a screen.
+
+## Smoothness
+Measured on the same laptop as the map (`e2e/smooth.spec.ts`): dragging the slider, drawing the findings and morphing the map between 60 and 250 parts all run at a median of 8.3 ms per frame, the limit of the screen, with the slowest 5% at 8.5 ms. What made the difference: the map moves between layouts instead of rebuilding in view, names fade instead of jumping, names have no blurred shadow and no layer each, flow lines are redrawn only when their meaning changes, and waiting screens appear only after a quarter of a second.
+
 ## Shape carries the label too
 
 | Label | Mark | Line |
