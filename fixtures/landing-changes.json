@@ -1,0 +1,5 @@
+[
+  { "id": "landing-0.499", "title": "Rounding point 0.499", "edits": [{ "file": "src/domain/money.ts", "find": "ROUNDING_POINT = 0.5;", "replace": "ROUNDING_POINT = 0.499;" }] },
+  { "id": "landing-0.495", "title": "Rounding point 0.495", "edits": [{ "file": "src/domain/money.ts", "find": "ROUNDING_POINT = 0.5;", "replace": "ROUNDING_POINT = 0.495;" }] },
+  { "id": "landing-0.49", "title": "Rounding point 0.49", "edits": [{ "file": "src/domain/money.ts", "find": "ROUNDING_POINT = 0.5;", "replace": "ROUNDING_POINT = 0.49;" }] }
+]
