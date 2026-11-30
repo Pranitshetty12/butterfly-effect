@@ -39,16 +39,29 @@ function leaf(node: ts.Node): string | null {
   return null;
 }
 
+export interface FingerprintOptions {
+  /** Leave out syntax that is erased before running. */
+  runtimeOnly: boolean;
+  /** Nested units that are compared on their own. */
+  skip?: ReadonlySet<ts.Node>;
+  /** What an imported name points at, so swapping an import counts as a change. */
+  target?: (node: ts.Identifier) => string | null;
+}
+
 /**
  * A formatting-free form of a syntax tree. Whitespace, comments, quote style,
  * numeric separators, optional parentheses and trailing commas do not affect it.
  */
-export function fingerprint(root: ts.Node, runtimeOnly: boolean): string {
+export function fingerprint(roots: readonly ts.Node[], options: FingerprintOptions): string {
   const out: string[] = [];
   const visit = (node: ts.Node): void => {
     if (ts.isJSDoc(node) || node.kind === ts.SyntaxKind.EndOfFileToken) return;
+    if (options.skip?.has(node) && !roots.includes(node)) {
+      out.push('(unit)');
+      return;
+    }
     if (ts.isParenthesizedExpression(node)) return visit(node.expression);
-    if (runtimeOnly) {
+    if (options.runtimeOnly) {
       if (isErased(node)) return;
       if (TYPE_WRAPPERS.has(node.kind)) return visit((node as ts.AsExpression).expression);
     }
@@ -56,6 +69,10 @@ export function fingerprint(root: ts.Node, runtimeOnly: boolean): string {
     const text = leaf(node);
     if (text !== null) {
       out.push(text);
+      if (ts.isIdentifier(node)) {
+        const target = options.target?.(node);
+        if (target) out.push(`@${target}`);
+      }
       return;
     }
     out.push(`(${node.kind}`);
@@ -64,7 +81,7 @@ export function fingerprint(root: ts.Node, runtimeOnly: boolean): string {
     ts.forEachChild(node, visit);
     out.push(')');
   };
-  visit(root);
+  for (const root of roots) visit(root);
   return out.join(' ');
 }
 
@@ -74,7 +91,7 @@ export interface LiteralToken {
 }
 
 /** Literals and operators in source order, used to say exactly what moved. */
-export function literalTokens(root: ts.Node): LiteralToken[] {
+export function literalTokens(roots: readonly ts.Node[]): LiteralToken[] {
   const out: LiteralToken[] = [];
   const visit = (node: ts.Node): void => {
     if (ts.isTypeNode(node) && !ts.isExpressionWithTypeArguments(node)) return;
@@ -90,12 +107,12 @@ export function literalTokens(root: ts.Node): LiteralToken[] {
     }
     ts.forEachChild(node, visit);
   };
-  visit(root);
+  for (const root of roots) visit(root);
   return out;
 }
 
-export function numericLiterals(root: ts.Node): number[] {
-  return literalTokens(root)
+export function numericLiterals(roots: readonly ts.Node[]): number[] {
+  return literalTokens(roots)
     .filter((token) => token.shape === 'number')
     .map((token) => Number(token.text.replaceAll('_', '')))
     .filter((value) => Number.isFinite(value));
