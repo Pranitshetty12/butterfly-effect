@@ -20,17 +20,25 @@ function start() {
     worker = fork(new URL('./worker.mjs', import.meta.url), [], {
       cwd: '/work',
       execArgv: ['--no-warnings', '--import', '/bf/control.mjs', '--import', '/bf/hooks.mjs'],
-      stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
+      stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
       env: { PATH: process.env.PATH, HOME: '/tmp', TZ: 'UTC', LANG: 'C.UTF-8', NODE_ENV: 'test' },
     });
-    const timer = setTimeout(() => reject(new Error('worker did not start')), 20_000);
+    let stderr = '';
+    worker.stderr.on('data', (chunk) => {
+      if (stderr.length < 2000) stderr += chunk;
+    });
+    const timer = setTimeout(() => reject(new Error(`worker did not start in time. ${stderr}`)), 20_000);
     worker.on('message', (message) => {
       if (message?.ready) {
         clearTimeout(timer);
         resolve();
       } else handler?.(message);
     });
-    worker.on('exit', () => handler?.({ exit: true }));
+    worker.on('exit', () => {
+      clearTimeout(timer);
+      reject(new Error(`worker did not start. ${stderr}`));
+      handler?.({ exit: true });
+    });
   });
 }
 
