@@ -37,7 +37,7 @@ export function ReportPage() {
             <h1 className="text-2xl">{summary.title}</h1>
             <p className="text-quiet">
               <code className="text-fg">{summary.headline}</code>
-              <span className="ml-3 text-sm">{summary.origin === 'recorded' ? 'Recorded engine output' : 'Run on this machine'}</span>
+              <span className="ml-3 inline-block text-sm">{summary.origin === 'recorded' ? 'Recorded engine output' : 'Run on this machine'}</span>
             </p>
           </div>
           <ul className="numeric flex flex-wrap gap-x-5 gap-y-1 pb-1" aria-label="Labels in this report">
@@ -49,7 +49,7 @@ export function ReportPage() {
             ))}
           </ul>
         </div>
-        <nav aria-label="Report" className="mt-2 flex flex-wrap items-center gap-x-6">
+        <nav aria-label="Report" className="mt-2 flex flex-wrap items-center gap-x-3 sm:gap-x-6">
           <NavLink end to={`/r/${summary.id}`} className={tab}>
             Ripple
           </NavLink>

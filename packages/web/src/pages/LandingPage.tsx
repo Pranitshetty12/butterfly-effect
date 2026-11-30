@@ -84,9 +84,9 @@ function Pond({ data }: { data: Landing }) {
             <label htmlFor="drop" className="block">
               Drag the rounding point in a small shop
             </label>
-            <pre className="my-2 overflow-auto text-base">
+            <pre className="my-2 overflow-auto text-sm sm:text-base">
               <code>
-                <span className="text-quiet">export const</span> ROUNDING_POINT = <b className="text-xl">{stop.value.toFixed(3).replace(/0$/, '')}</b>;
+                <span className="text-quiet">export const</span> ROUNDING_POINT = <b className="text-lg sm:text-xl">{stop.value.toFixed(3).replace(/0$/, '')}</b>;
               </code>
             </pre>
             <input
