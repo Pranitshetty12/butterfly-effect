@@ -1,16 +1,19 @@
+import { motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
-import { NavLink, Outlet, useParams } from 'react-router';
+import { NavLink, Outlet, useLocation, useParams } from 'react-router';
 
 import { Problem, Waiting } from '../components/State.tsx';
 import { useApi } from '../lib/api.ts';
 import type { Loaded } from '../lib/api.ts';
-import { useTitle } from '../lib/hooks.ts';
+import { useReducedMotion, useTitle } from '../lib/hooks.ts';
 import { plural } from '../lib/labels.ts';
 import { download, shareImage } from '../lib/share.ts';
 import { ReportContext } from './report-context.tsx';
 
 export function ReportPage() {
   const { id } = useParams();
+  const { pathname } = useLocation();
+  const reduced = useReducedMotion();
   const { data, error, reload } = useApi<Loaded>(`/api/reports/${encodeURIComponent(id ?? '')}`);
   const [sharing, setSharing] = useState('');
   useTitle(data?.summary.title ?? 'Report');
@@ -69,7 +72,9 @@ export function ReportPage() {
         </nav>
         <p className="sr-only">{plural(report.nodes.length, 'part')} analysed.</p>
       </div>
-      <Outlet />
+      <motion.div key={pathname} className="flex min-h-0 flex-1 flex-col" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.22, ease: 'easeOut' }}>
+        <Outlet />
+      </motion.div>
     </ReportContext>
   );
 }

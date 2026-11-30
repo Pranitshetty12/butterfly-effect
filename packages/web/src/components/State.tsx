@@ -14,7 +14,7 @@ function Rings({ broken = false }: { broken?: boolean }) {
 
 export function Waiting({ what }: { what: string }) {
   return (
-    <div className="mx-auto flex min-h-[50dvh] max-w-prose flex-col items-start justify-center p-6" role="status">
+    <div className="appear-late mx-auto flex min-h-[50dvh] max-w-prose flex-col items-start justify-center p-6" role="status">
       <Rings />
       <p className="flows text-xl">{what}</p>
     </div>
