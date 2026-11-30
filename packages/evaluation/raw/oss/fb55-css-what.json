@@ -30,7 +30,7 @@
    },
    "runtime": "observed",
    "runtimeDetail": "1751 tests ran with per-test coverage",
-   "seconds": 41.6
+   "seconds": 35.7
   },
   {
    "commit": "f65a6cbdff1adecf999d808c1ce81d991f77d769",
@@ -56,7 +56,7 @@
    },
    "runtime": "observed",
    "runtimeDetail": "1750 tests ran with per-test coverage",
-   "seconds": 29
+   "seconds": 26.1
   },
   {
    "commit": "ad0793041553df98bd1dea76cee8d0d7d3d043df",
@@ -104,7 +104,7 @@
    },
    "runtime": "observed",
    "runtimeDetail": "1748 tests ran with per-test coverage",
-   "seconds": 7.4
+   "seconds": 7.5
   },
   {
    "commit": "b8420ca444cc569d8ec3950bfa1b5a53945d255d",
@@ -130,7 +130,7 @@
    },
    "runtime": "observed",
    "runtimeDetail": "1736 tests ran with per-test coverage",
-   "seconds": 26.2
+   "seconds": 25.2
   },
   {
    "commit": "0f74beede2f0aaf2d3b6252ed932b932a47f9e51",
@@ -156,7 +156,7 @@
    },
    "runtime": "observed",
    "runtimeDetail": "1736 tests ran with per-test coverage",
-   "seconds": 47.6
+   "seconds": 47.4
   },
   {
    "commit": "d14ab761c4ac616a668c6449db9035a4b2c6ce36",
@@ -182,7 +182,7 @@
    },
    "runtime": "observed",
    "runtimeDetail": "944 tests ran with per-test coverage",
-   "seconds": 29.4
+   "seconds": 29.5
   },
   {
    "commit": "62b7b0ecc567564eaf0520c5362fc2f9714b0a79",
@@ -208,7 +208,7 @@
    },
    "runtime": "observed",
    "runtimeDetail": "938 tests ran with per-test coverage",
-   "seconds": 29.3
+   "seconds": 28.9
   },
   {
    "commit": "27ec98fa6a845823bb3a6c3dd567e32046e8deb5",
@@ -234,7 +234,7 @@
    },
    "runtime": "observed",
    "runtimeDetail": "936 tests ran with per-test coverage",
-   "seconds": 5.6
+   "seconds": 5.7
   },
   {
    "commit": "cb03c9a8dc6a210ac033b3096eca23573b2d6392",
@@ -256,7 +256,7 @@
    "suite": null,
    "runtime": "skipped",
    "runtimeDetail": "Static analysis only",
-   "seconds": 0.3
+   "seconds": 0.2
   },
   {
    "commit": "0e4ceda98d1d28d4fa737ce22a899c8adb7e0d60",
@@ -278,7 +278,7 @@
    "suite": null,
    "runtime": "skipped",
    "runtimeDetail": "Static analysis only",
-   "seconds": 12.3
+   "seconds": 12
   },
   {
    "commit": "244cda35f5d8bb03e20a11e36ef943933756052c",

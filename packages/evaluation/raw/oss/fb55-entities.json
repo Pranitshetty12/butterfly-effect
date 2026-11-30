@@ -25,12 +25,12 @@
    "proven": [],
    "suite": {
     "total": 539,
-    "oldFailed": 1,
+    "oldFailed": 2,
     "newlyFailed": 0
    },
    "runtime": "observed",
    "runtimeDetail": "515 tests ran with per-test coverage",
-   "seconds": 48.6
+   "seconds": 61.9
   },
   {
    "commit": "914e397c81b8045c30dc1e80328ee3de96921dbb",
@@ -51,12 +51,12 @@
    "proven": [],
    "suite": {
     "total": 515,
-    "oldFailed": 0,
+    "oldFailed": 1,
     "newlyFailed": 0
    },
    "runtime": "observed",
    "runtimeDetail": "514 tests ran with per-test coverage",
-   "seconds": 22.9
+   "seconds": 31.2
   },
   {
    "commit": "622209ae02bd80bfeaece33523f7060d58b1d5fe",
@@ -90,12 +90,12 @@
    ],
    "suite": {
     "total": 514,
-    "oldFailed": 0,
+    "oldFailed": 1,
     "newlyFailed": 0
    },
    "runtime": "observed",
    "runtimeDetail": "518 tests ran with per-test coverage",
-   "seconds": 44.6
+   "seconds": 58
   },
   {
    "commit": "05af0b37dcea478f89e32443a6c9d57dfed43dd8",
@@ -116,12 +116,12 @@
    "proven": [],
    "suite": {
     "total": 518,
-    "oldFailed": 0,
+    "oldFailed": 1,
     "newlyFailed": 0
    },
    "runtime": "observed",
    "runtimeDetail": "502 tests ran with per-test coverage",
-   "seconds": 40.8
+   "seconds": 53.4
   },
   {
    "commit": "1d737a27e79cf209033838c4fb286110ad3789b4",
@@ -161,12 +161,12 @@
    ],
    "suite": {
     "total": 501,
-    "oldFailed": 0,
+    "oldFailed": 1,
     "newlyFailed": 0
    },
    "runtime": "observed",
    "runtimeDetail": "483 tests ran with per-test coverage",
-   "seconds": 45.8
+   "seconds": 59.5
   },
   {
    "commit": "ced2b55578971a36900e7ca5e16a030c3ea00e22",
@@ -192,7 +192,7 @@
    },
    "runtime": "observed",
    "runtimeDetail": "317 tests ran with per-test coverage",
-   "seconds": 17.4
+   "seconds": 22
   },
   {
    "commit": "c257e6c66956b66cacfc94f0bca2d65e0791d2c3",
@@ -218,7 +218,7 @@
    },
    "runtime": "observed",
    "runtimeDetail": "313 tests ran with per-test coverage",
-   "seconds": 33.3
+   "seconds": 42.2
   },
   {
    "commit": "56ec2cf7a3c6293ac6480d43518d730806641d26",
@@ -244,7 +244,7 @@
    },
    "runtime": "observed",
    "runtimeDetail": "311 tests ran with per-test coverage",
-   "seconds": 12.9
+   "seconds": 17.3
   },
   {
    "commit": "2d611e2cc256b1d890984317bbb5074a88e9046f",
@@ -292,7 +292,7 @@
    },
    "runtime": "observed",
    "runtimeDetail": "302 tests ran with per-test coverage",
-   "seconds": 34.1
+   "seconds": 43.2
   },
   {
    "commit": "00913aa9dfea27f38f46900a52137a98cd9149c0",
@@ -318,7 +318,7 @@
    },
    "runtime": "observed",
    "runtimeDetail": "301 tests ran with per-test coverage",
-   "seconds": 9.5
+   "seconds": 12.8
   },
   {
    "commit": "739be0c43acd6696f5da189408bbf28fa7954352",
@@ -344,7 +344,7 @@
    },
    "runtime": "observed",
    "runtimeDetail": "301 tests ran with per-test coverage",
-   "seconds": 57.3
+   "seconds": 75.1
   }
  ]
 }
