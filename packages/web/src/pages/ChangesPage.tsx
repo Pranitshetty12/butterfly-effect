@@ -50,7 +50,7 @@ function Rows({ title, list }: { title: string; list: Summary[] }) {
       <ul>
         {list.map((report) => (
           <li key={report.id} className="border-t border-contour">
-            <Link to={`/r/${report.id}`} className="grid gap-x-8 gap-y-1 px-1 py-3 text-fg no-underline hover:bg-basin md:grid-cols-[minmax(0,1fr)_auto]">
+            <Link to={`/r/${report.id}`} className="-mx-2 grid gap-x-8 gap-y-1 px-2 py-3 text-fg no-underline hover:bg-basin md:grid-cols-[minmax(0,1fr)_17rem]">
               <span className="min-w-0">
                 <span className="block font-chart text-lg font-medium">{report.title}</span>
                 <span className="block text-quiet">{report.story}</span>
@@ -58,7 +58,7 @@ function Rows({ title, list }: { title: string; list: Summary[] }) {
                   {report.base.commit.slice(0, 7)} to {report.head.commit.slice(0, 7)}, {report.headline}
                 </code>
               </span>
-              <span className="numeric flex flex-wrap items-center gap-x-5 gap-y-1">
+              <span className="numeric flex flex-wrap content-center gap-x-5 gap-y-1 md:grid md:grid-cols-2">
                 {LABEL_ORDER.filter((label) => label !== 'NO KNOWN PATH').map((label) =>
                   report.counts[label]! > 0 ? (
                     <span key={label} className="flex items-center gap-1.5">
@@ -67,7 +67,7 @@ function Rows({ title, list }: { title: string; list: Summary[] }) {
                     </span>
                   ) : null,
                 )}
-                {report.counts.PROVEN === 0 && <span className="text-quiet">nothing proven</span>}
+                {report.counts.PROVEN === 0 && <span className="text-quiet md:order-first">nothing proven</span>}
               </span>
             </Link>
           </li>

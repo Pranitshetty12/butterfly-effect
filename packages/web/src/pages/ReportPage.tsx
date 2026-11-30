@@ -40,7 +40,7 @@ export function ReportPage() {
               <span className="ml-3 inline-block text-sm">{summary.origin === 'recorded' ? 'Recorded engine output' : 'Run on this machine'}</span>
             </p>
           </div>
-          <ul className="numeric flex flex-wrap gap-x-5 gap-y-1 pb-1" aria-label="Labels in this report">
+          <ul className="numeric flex flex-wrap gap-x-5 gap-y-1 pb-1 md:ml-auto" aria-label="Labels in this report">
             {LABEL_ORDER.filter((label) => summary.counts[label]! > 0).map((label) => (
               <li key={label} className="flex items-center gap-1.5" title={LABELS[label].meaning}>
                 <Mark label={label} />
