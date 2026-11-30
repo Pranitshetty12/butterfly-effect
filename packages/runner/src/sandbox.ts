@@ -116,6 +116,7 @@ export class Sandbox {
 
   constructor() {
     this.run = randomBytes(5).toString('hex');
+    live.add(this.run);
   }
 
   name(part: string): string {
@@ -127,7 +128,11 @@ export class Sandbox {
       await dockerOk(['network', 'create', '--internal', '--label', `butterfly.run=${this.run}`, this.name(side)]);
       await dockerOk(['run', '-d', '--name', this.name(`${side}-app`), ...isolationFlags(this.run, this.name(side)), sides[side].image, 'sleep', String(LIMITS.seconds)]);
       await dockerOk(['exec', '-i', this.name(`${side}-app`), 'tar', '-xf', '-', '-C', '/work', '--no-same-owner', '--no-same-permissions'], { input: tar(sides[side].files) });
-      await dockerOk(['exec', this.name(`${side}-app`), 'ln', '-s', '/deps/node_modules', '/work/node_modules']);
+      await dockerOk([
+        'exec', this.name(`${side}-app`), 'sh', '-c',
+        // A real folder of links: tools may write their caches beside the read-only packages.
+        'mkdir /work/node_modules && ln -s /deps/node_modules/* /work/node_modules/ 2>/dev/null; ln -s /deps/node_modules/.bin /work/node_modules/.bin',
+      ]);
     }
   }
 
@@ -202,7 +207,7 @@ REVOKE ALL ON DATABASE tpl_${side} FROM PUBLIC;`);
 
   /** Fresh copies of a side's template. Every scenario gets its own. */
   async createDatabases(side: Side, names: readonly string[]): Promise<void> {
-    await this.#admin(names.map((name) => `CREATE DATABASE ${name} TEMPLATE tpl_${side} OWNER app_${side} STRATEGY FILE_COPY;\nREVOKE ALL ON DATABASE ${name} FROM PUBLIC;`).join('\n'));
+    await this.#admin(names.map((name) => `CREATE DATABASE ${name} TEMPLATE tpl_${side} OWNER app_${side};\nREVOKE ALL ON DATABASE ${name} FROM PUBLIC;`).join('\n'));
   }
 
   /** The full contents of each database, then the databases are dropped. */
@@ -232,7 +237,15 @@ REVOKE ALL ON DATABASE tpl_${side} FROM PUBLIC;`);
   async close(): Promise<void> {
     for (const channel of this.#channels) channel.close();
     await removeRun(this.run);
+    live.delete(this.run);
   }
+}
+
+const live = new Set<string>();
+
+/** Removes everything this process started. Used when it is interrupted. */
+export async function removeOwnRuns(): Promise<void> {
+  for (const run of live) await removeRun(run);
 }
 
 function secret(): string {

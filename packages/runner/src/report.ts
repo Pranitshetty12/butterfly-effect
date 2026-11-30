@@ -108,6 +108,13 @@ export interface RankedTest {
   observed: boolean;
 }
 
+export interface SuiteResult {
+  total: number;
+  oldFailed: string[];
+  /** Tests that pass on the old code and fail on the new code. */
+  newlyFailed: string[];
+}
+
 export interface StageTiming {
   stage: string;
   ms: number;
@@ -127,6 +134,8 @@ export interface Report {
   proofs: Proof[];
   tests: RankedTest[];
   testCount: number;
+  /** The project's own full test run on both versions, when it could be executed. */
+  suite: SuiteResult | null;
   runtime: { status: 'observed' | 'skipped' | 'failed'; detail: string; observedEdges: number };
   sandbox: { status: 'used' | 'skipped' | 'failed'; detail: string };
   sources: Record<string, { base: string | null; head: string | null }>;
@@ -185,6 +194,7 @@ export function staticReport(comparison: Comparison, revs: { base: string; head:
     proofs: [],
     tests: rankTests(tests),
     testCount: tests.length,
+    suite: null,
     runtime: { status: 'skipped', detail: 'Static analysis only', observedEdges: 0 },
     sandbox: { status: 'skipped', detail: 'Static analysis only' },
     sources,
@@ -192,12 +202,15 @@ export function staticReport(comparison: Comparison, revs: { base: string; head:
   };
 }
 
-export function rankTests(tests: readonly ReportNode[], observed: ReadonlySet<string> = new Set()): RankedTest[] {
+/** `observed` maps tests that executed the change to how many functions they executed in all. */
+export function rankTests(tests: readonly ReportNode[], observed: ReadonlyMap<string, number> = new Map()): RankedTest[] {
   return tests
     .filter((test) => test.label !== 'NO KNOWN PATH' || observed.has(test.id))
     .map((test) => {
       const ran = observed.has(test.id);
-      const score = (ran ? 100 : 0) + (test.label === 'UNKNOWN' ? 5 : 50 / (1 + (test.distance ?? 10)));
+      // A test that runs little besides the change says more about it.
+      const focus = ran ? 40 / Math.max(1, observed.get(test.id)!) : 0;
+      const score = (ran ? 100 : 0) + focus + (test.label === 'UNKNOWN' ? 5 : 50 / (1 + (test.distance ?? 10)));
       const reason = ran
         ? 'It executed the changed code when it last ran.'
         : test.label === 'UNKNOWN'

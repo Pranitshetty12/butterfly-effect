@@ -10,7 +10,7 @@ const EVIL = '<img src=x onerror=alert(1)>"\'`|</script>\u001b[2J‮';
 function report(label: Report['nodes'][number]['label']): Report {
   return {
     version: 1, project: EVIL, base: { rev: EVIL, commit: 'a'.repeat(40) }, head: { rev: 'b', commit: 'b'.repeat(40) },
-    createdAt: '', mode: 'static', proofs: [], tests: [], testCount: 0, timings: [], sources: {}, blindSpots: [],
+    createdAt: '', mode: 'static', proofs: [], tests: [], testCount: 0, suite: null, timings: [], sources: {}, blindSpots: [],
     runtime: { status: 'skipped', detail: EVIL, observedEdges: 0 }, sandbox: { status: 'skipped', detail: EVIL },
     changes: [{ id: EVIL, kind: 'modified', nodeKind: 'function', name: EVIL, file: EVIL, line: 1, typeOnly: false, literals: [{ before: EVIL, after: EVIL }], before: EVIL, after: EVIL }],
     nodes: [{ id: EVIL, kind: 'function', layer: 'code', name: EVIL, file: EVIL, line: 1, endLine: 1, exported: true, side: 'both', label, reason: EVIL, distance: 0, path: [], source: null, proof: null, executed: false }],

@@ -46,7 +46,8 @@ export type EdgeKind =
   | 'renders'
   | 'delivers'
   | 'exercises'
-  | 'passes';
+  | 'passes'
+  | 'executes';
 
 /** Influence flows from -> to: a change in `from` may change `to`. */
 export interface GraphEdge {

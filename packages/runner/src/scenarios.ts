@@ -124,6 +124,8 @@ export function shrinkCandidates(scenario: Scenario): Scenario[] {
   const make = (next: Scenario['steps']): void => {
     if (next.length > 0) out.push({ ...scenario, origin: 'shrunk', steps: next });
   };
+  const last = steps.at(-1)!;
+  if (steps.slice(0, -1).some((step) => step.method === 'GET')) make([...steps.slice(0, -1).filter((step) => step.method !== 'GET'), last]);
   if (steps.length > 2) {
     const half = Math.ceil(steps.length / 2);
     make(steps.slice(0, half));
@@ -144,46 +146,61 @@ export function shrinkCandidates(scenario: Scenario): Scenario[] {
   return out;
 }
 
-async function shrink(
-  runner: ScenarioRunner,
-  routes: readonly RouteInfo[],
-  start: Scenario,
-  target: string,
-  budget: number,
-): Promise<{ scenario: Scenario; tried: number }> {
-  let current = start;
-  let tried = 0;
-  while (tried < budget) {
-    const candidates = shrinkCandidates(current).slice(0, Math.min(CHUNK, budget - tried));
-    if (candidates.length === 0) break;
-    tried += candidates.length;
-    const [olds, news] = await Promise.all([runner.run('old', candidates), runner.run('new', candidates)]);
-    const next = candidates.find((candidate, i) => {
-      const difference = differenceOf(olds[i]!, news[i]!);
-      return difference !== null && blame(routes, candidate, difference).includes(target);
-    });
-    if (!next) break;
-    current = next;
-  }
-  return { scenario: current, tried };
+interface Shrinking {
+  target: string;
+  scenario: Scenario;
+  tried: number;
+  done: boolean;
 }
 
-async function reproduceScenario(runner: ScenarioRunner, scenario: Scenario): Promise<{ reproduction: Reproduction; old: Observation; next: Observation }> {
-  const runs: Reproduction['runs'] = [];
-  let first: { old: Observation; next: Observation } | null = null;
-  for (let i = 0; i < REPRODUCTIONS; i++) {
-    const [[old], [next]] = await Promise.all([runner.run('old', [scenario]), runner.run('new', [scenario])]);
-    first ??= { old: old!, next: next! };
-    runs.push({
-      oldStable: same(behaviour(old!), behaviour(first.old)),
-      newStable: same(behaviour(next!), behaviour(first.next)),
-      differed: differenceOf(old!, next!) !== null,
-    });
+/** Shrinks every route's scenario together, so one pair of processes serves a whole round. */
+async function shrinkAll(runner: ScenarioRunner, routes: readonly RouteInfo[], items: Shrinking[], budget = 30, perRound = 6): Promise<void> {
+  for (;;) {
+    const jobs = items
+      .filter((item) => !item.done)
+      .flatMap((item) => {
+        const candidates = shrinkCandidates(item.scenario).slice(0, Math.min(perRound, budget - item.tried));
+        if (candidates.length === 0) item.done = true;
+        item.tried += candidates.length;
+        return candidates.map((scenario) => ({ item, scenario }));
+      });
+    if (jobs.length === 0) return;
+    const list = jobs.map((job) => job.scenario);
+    const [olds, news] = await Promise.all([runner.run('old', list), runner.run('new', list)]);
+    for (const item of new Set(jobs.map((job) => job.item))) {
+      const next = jobs.findIndex((job, i) => {
+        if (job.item !== item) return false;
+        const difference = differenceOf(olds[i]!, news[i]!);
+        return difference !== null && blame(routes, job.scenario, difference).includes(item.target);
+      });
+      if (next < 0) item.done = true;
+      else item.scenario = jobs[next]!.scenario;
+    }
   }
-  return {
-    reproduction: { attempts: REPRODUCTIONS, differed: runs.filter((run) => run.differed && run.oldStable && run.newStable).length, runs },
-    ...first!,
-  };
+}
+
+/** Steps after the first difference cannot have caused it. */
+export function cutAfter(scenario: Scenario, step: number | undefined): Scenario {
+  return step === undefined ? scenario : { ...scenario, origin: 'shrunk', steps: scenario.steps.slice(0, step + 1) };
+}
+
+/** Five attempts. Each one starts a new process per side and a new database per scenario. */
+async function reproduceAll(runner: ScenarioRunner, scenarios: readonly Scenario[]): Promise<{ reproduction: Reproduction; old: Observation; next: Observation }[]> {
+  const attempts: { old: Observation[]; next: Observation[] }[] = [];
+  for (let i = 0; i < REPRODUCTIONS; i++) {
+    const [old, next] = await Promise.all([runner.run('old', scenarios), runner.run('new', scenarios)]);
+    attempts.push({ old, next });
+  }
+  return scenarios.map((_, i) => {
+    const old = attempts[0]!.old[i]!;
+    const next = attempts[0]!.next[i]!;
+    const runs = attempts.map((attempt) => ({
+      oldStable: same(behaviour(attempt.old[i]!), behaviour(old)),
+      newStable: same(behaviour(attempt.next[i]!), behaviour(next)),
+      differed: differenceOf(attempt.old[i]!, attempt.next[i]!) !== null,
+    }));
+    return { reproduction: { attempts: REPRODUCTIONS, differed: runs.filter((run) => run.differed && run.oldStable && run.newStable).length, runs }, old, next };
+  });
 }
 
 export interface ScenarioProofs {
@@ -219,6 +236,7 @@ export async function proveScenarios(
   });
 
   const proofs: Proof[] = [];
+  const pending: { base: Proof; controls: NonNullable<Proof['controls']>; original: Scenario; work: Shrinking }[] = [];
   for (const route of routes) {
     if (!impacted.has(route.id)) continue;
     const using = scenarios.map((_, i) => i).filter((i) => scenarios[i]!.steps.some((step) => routeOf(routes, step)?.id === route.id));
@@ -240,23 +258,33 @@ export async function proveScenarios(
       proofs.push({ ...base, ...decideLabel(controls, false, null), controls });
       continue;
     }
-    onProgress(`Shrinking a difference on ${route.method} ${route.path}`);
-    const original = scenarios[differing[0]!.i]!;
-    const { scenario, tried } = await shrink(runner, routes, original, route.id, 60);
-    const { reproduction, old, next } = await reproduceScenario(runner, scenario);
-    const difference = differenceOf(old, next);
-    const step = difference?.steps.find((index) => routeOf(routes, scenario.steps[index]!)?.id === route.id) ?? null;
-    const example: ScenarioExample = {
-      kind: 'scenario', scenario, step, old: old.steps, new: next.steps, database: difference?.database ?? [], originalSteps: original.steps.length,
-    };
-    proofs.push({
-      ...base,
-      ...decideLabel(controls, true, reproduction),
-      inputsTried: using.length + tried,
-      controls,
-      reproduction,
-      example,
-      test: scenarioTest(config, scenario, step, old.steps),
+    const cut = differing
+      .map((item) => ({ original: scenarios[item.i]!, scenario: cutAfter(scenarios[item.i]!, item.difference!.steps.find((step) => routeOf(routes, scenarios[item.i]!.steps[step]!)?.id === route.id)) }))
+      .sort((a, b) => a.scenario.steps.length - b.scenario.steps.length)[0]!;
+    pending.push({ base, controls, original: cut.original, work: { target: route.id, scenario: cut.scenario, tried: 0, done: false } });
+  }
+  if (pending.length > 0) {
+    onProgress(`Shrinking differences on ${pending.length} routes`);
+    await shrinkAll(runner, routes, pending.map((item) => item.work));
+    onProgress(`Repeating ${pending.length} differences ${REPRODUCTIONS} times`);
+    const results = await reproduceAll(runner, pending.map((item) => item.work.scenario));
+    pending.forEach(({ base, controls, original, work }, i) => {
+      const { reproduction, old, next } = results[i]!;
+      const { scenario } = work;
+      const difference = differenceOf(old, next);
+      const step = difference?.steps.find((index) => routeOf(routes, scenario.steps[index]!)?.id === work.target) ?? null;
+      const example: ScenarioExample = {
+        kind: 'scenario', scenario, step, old: old.steps, new: next.steps, database: difference?.database ?? [], originalSteps: original.steps.length,
+      };
+      proofs.push({
+        ...base,
+        ...decideLabel(controls, true, reproduction),
+        inputsTried: base.inputsTried + work.tried,
+        controls,
+        reproduction,
+        example,
+        test: scenarioTest(config, scenario, step, old.steps),
+      });
     });
   }
   const total = Math.round(performance.now() - started);

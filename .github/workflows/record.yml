@@ -1,0 +1,29 @@
+name: Record
+on:
+  workflow_dispatch:
+  push:
+    branches: ['record-**']
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        change: [currency-rounding, discount-boundary, sort-order, nullable-field, timezone, currency-fixed, refactor-only, landing-0.499, landing-0.495, landing-0.49]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: docker pull -q node:24-slim && docker pull -q postgres:17-alpine
+      - run: node scripts/record-reports.mjs ${{ matrix.change }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: 'recorded-${{ matrix.change }}', path: fixtures/recorded }

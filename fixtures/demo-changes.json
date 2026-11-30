@@ -60,6 +60,18 @@
     ]
   },
   {
+    "id": "currency-fixed",
+    "title": "Fix the rounding point",
+    "story": "The rounding point goes back to one half, written as a fraction so it cannot be nudged by accident.",
+    "edits": [
+      {
+        "file": "src/domain/money.ts",
+        "find": "export const ROUNDING_POINT = 0.5;",
+        "replace": "export const ROUNDING_POINT = 1 / 2;"
+      }
+    ]
+  },
+  {
     "id": "refactor-only",
     "title": "Refactor with no behavior change",
     "story": "Pricing and money helpers are rewritten in another style. Nothing should change.",

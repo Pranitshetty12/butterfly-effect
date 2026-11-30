@@ -1,0 +1,241 @@
+@import 'tailwindcss';
+@import '@fontsource/alegreya/400.css';
+@import '@fontsource/alegreya/400-italic.css';
+@import '@fontsource/alegreya/500.css';
+@import '@fontsource/alegreya/500-italic.css';
+@import '@fontsource/alegreya-sans/400.css';
+@import '@fontsource/alegreya-sans/500.css';
+@import '@fontsource/alegreya-sans/700.css';
+@import '@fontsource/commit-mono/400.css';
+
+@theme {
+  --font-chart: 'Alegreya', Georgia, serif;
+  --font-sans: 'Alegreya Sans', 'Gill Sans', sans-serif;
+  --font-code: 'Commit Mono', ui-monospace, monospace;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 2.0625rem;
+  --text-3xl: 2.75rem;
+  --text-4xl: 4rem;
+  --color-ink: var(--ink);
+  --color-basin: var(--basin);
+  --color-sheet: var(--sheet);
+  --color-contour: var(--contour);
+  --color-fg: var(--fg);
+  --color-quiet: var(--quiet);
+  --color-coral: var(--coral);
+  --color-gold: var(--gold);
+  --color-violet: var(--violet);
+  --color-rust: var(--rust);
+  --color-link: var(--link);
+}
+
+:root {
+  color-scheme: dark;
+  --ink: #0b2430;
+  --basin: #0f2e3b;
+  --sheet: #133644;
+  --contour: #2f5a69;
+  --fg: #e6eeec;
+  --quiet: #a3bcc1;
+  --coral: #ff8f78;
+  --gold: #e6b84f;
+  --violet: #bfaef9;
+  --rust: #eaa0c2;
+  --link: #8fd0dc;
+  --removed: #4a2a2c;
+  --added: #16463f;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --ink: #eef2f0;
+  --basin: #e3eae8;
+  --sheet: #fbfdfc;
+  --contour: #a9bfc1;
+  --fg: #0d2a36;
+  --quiet: #456069;
+  --coral: #ad3417;
+  --gold: #745300;
+  --violet: #5a3ea5;
+  --rust: #96305e;
+  --link: #0b6475;
+  --removed: #f7d9d2;
+  --added: #cfe9e1;
+}
+
+@layer base {
+  html {
+    background: var(--ink);
+    color: var(--fg);
+    font: 400 var(--text-base) / 1.5 var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    min-height: 100dvh;
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-chart);
+    font-weight: 500;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  a {
+    color: var(--link);
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-code);
+    font-size: 0.82em;
+    font-feature-settings: 'liga' 0;
+  }
+  button,
+  input,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--link) 35%, transparent);
+  }
+  table {
+    border-collapse: collapse;
+  }
+  th {
+    font-weight: 500;
+    text-align: left;
+  }
+}
+
+@layer components {
+  .numeric {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .flows {
+    font-family: var(--font-chart);
+    font-style: italic;
+  }
+  .btn {
+    border: 1px solid var(--contour);
+    padding: 0.4rem 0.9rem;
+    line-height: 1.4;
+    background: transparent;
+    transition: background-color 120ms;
+  }
+  .btn:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--contour) 35%, transparent);
+  }
+  .btn[aria-pressed='true'],
+  .btn[aria-selected='true'] {
+    background: var(--fg);
+    color: var(--ink);
+    border-color: var(--fg);
+  }
+  .btn-main {
+    background: var(--fg);
+    color: var(--ink);
+    border-color: var(--fg);
+  }
+  .btn-main:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--fg) 85%, var(--ink));
+  }
+  .paper {
+    background: var(--sheet);
+    border: 1px solid var(--contour);
+  }
+  .field {
+    background: var(--basin);
+    border: 1px solid var(--contour);
+    padding: 0.4rem 0.7rem;
+    min-width: 0;
+  }
+}
+
+.code-string {
+  color: color-mix(in srgb, var(--link) 80%, var(--fg));
+}
+.code-number {
+  font-weight: 700;
+}
+.code-key {
+  color: var(--quiet);
+}
+.code-removed {
+  background: var(--removed);
+}
+.code-added {
+  background: var(--added);
+}
+
+.map-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 230px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  padding: 0 0.2rem;
+  text-shadow: 0 0 3px var(--basin), 0 0 3px var(--basin), 0 0 6px var(--basin);
+  will-change: transform;
+}
+.map-label.codey {
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+}
+.map-label.flows {
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+.map-label.strong {
+  background: var(--fg);
+  color: var(--ink);
+  text-shadow: none;
+  padding: 0.05rem 0.4rem;
+  z-index: 2;
+}
+.map-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--quiet);
+  font-size: 0.875rem;
+  padding: 0 0.4rem;
+  background: var(--basin);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
