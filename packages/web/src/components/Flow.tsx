@@ -198,7 +198,7 @@ export function Flow({ found, report, compact = false, beat }: FlowProps) {
 
       <section aria-label="Where people see it" className="relative flex min-w-0 flex-col">
         {!compact && rows.length > 0 && <h2 className="mb-2 text-base text-quiet">{changed.length > 0 ? 'People see it here' : 'Checked here, and nothing differed'}</h2>}
-        <ul className="flex flex-col gap-2">
+        <ul className={`flex flex-col ${compact ? 'gap-2' : 'gap-1.5'}`}>
           {rows.map((area, i) => (
             <AreaRow key={area.id} area={area} report={report} compact={compact} calm={found.tone === 'calm'} delay={fresh || compact ? (showRules ? 0.85 : 0.4) + i * 0.04 : 0} faded={dim([area.id, ...area.via])} onLight={(on) => setLit(on ? area.id : null)} />
           ))}
@@ -242,7 +242,7 @@ function AreaRow({ area, report, compact, calm, delay, faded, onLight }: RowProp
   return (
     <li
       data-area={area.id}
-      className={`paper border-l-[3px] px-4 py-2.5 transition-[opacity,border-color] duration-300 ${faded ? 'opacity-40' : ''} ${changed ? 'border-l-coral' : 'border-l-contour'}`}
+      className={`paper border-l-[3px] px-4 transition-[opacity,border-color] duration-300 ${compact ? 'py-2.5' : 'py-1.5'} ${faded ? 'opacity-40' : ''} ${changed ? 'border-l-coral' : 'border-l-contour'}`}
       onMouseEnter={() => onLight(true)}
       onMouseLeave={() => onLight(false)}
     >
