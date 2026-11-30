@@ -72,6 +72,10 @@
     background: var(--ink);
     color: var(--fg);
     font: 400 var(--text-base) / 1.5 var(--font-sans);
+    scroll-behavior: smooth;
+    transition:
+      background-color 250ms ease-out,
+      color 250ms ease-out;
     text-rendering: optimizeLegibility;
   }
   body {
