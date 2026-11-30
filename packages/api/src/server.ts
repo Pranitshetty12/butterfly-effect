@@ -20,7 +20,7 @@ if (existsSync(recorded)) {
     if (!files.has(`${change.id}.json`)) continue;
     const report = expandReport(JSON.parse(readFileSync(join(recorded, `${change.id}.json`), 'utf8')) as CompactReport);
     const existing = store.get(change.id);
-    if (existing?.report.createdAt !== report.createdAt) store.save(change.id, report, { title: change.title, story: change.story, origin: 'recorded' });
+    if (existing?.report.createdAt !== report.createdAt || existing.summary.headline === undefined || process.env.REFRESH !== undefined) store.save(change.id, report, { title: change.title, story: change.story, origin: 'recorded' });
   }
 }
 
