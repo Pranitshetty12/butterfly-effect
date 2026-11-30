@@ -113,7 +113,7 @@ function Pond({ data }: { data: Landing }) {
             </div>
           </div>
         </div>
-        <div className="flex flex-col gap-5 px-4 pb-6 sm:px-8 lg:col-start-1 lg:row-start-3 xl:px-12">
+        <div className="flex flex-col gap-5 px-4 pb-6 pt-5 sm:px-8 lg:col-start-1 lg:pt-0 lg:row-start-3 xl:px-12">
           <div className="max-w-[34rem]" aria-live="polite">
             {!moved ? (
               <p>At 0.5 the water is still. Nothing has changed, so nothing is claimed.</p>
