@@ -238,8 +238,9 @@
   font-size: 0.875rem;
   line-height: 1.25;
   padding: 0 0.2rem;
-  text-shadow: 0 0 3px var(--basin), 0 0 3px var(--basin), 0 0 6px var(--basin);
-  will-change: transform;
+  /* Hard edges instead of blur: a blurred shadow on every name is slow to paint. */
+  text-shadow: 1px 1px var(--basin), -1px 1px var(--basin), 1px -1px var(--basin), -1px -1px var(--basin);
+  contain: layout style;
   transition: opacity 160ms ease-out;
 }
 .map-label.codey {
