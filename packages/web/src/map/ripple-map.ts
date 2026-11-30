@@ -45,6 +45,8 @@ export interface MapEvents {
 
 const MIN_SCALE = 0.12;
 const MAX_SCALE = 5;
+/** How long a change of layout takes, in milliseconds. */
+const MORPH = 650;
 /** Past these zooms a label also says where the code is, and then shows it. */
 const WHERE_SCALE = 2;
 const CODE_SCALE = 3.1;
@@ -82,6 +84,10 @@ export class RippleMap {
   #frame = 0;
   #last = 0;
   #thin = 1;
+  #spots: { x: number; y: number; alpha: number }[] = [];
+  #from = new Map<string, { x: number; y: number; alpha: number }>();
+  #morphStart = -Infinity;
+  #velocity = { x: 0, y: 0, at: 0 };
   #fitted = false;
   #still = false;
   readonly frameTimes: number[] = [];
@@ -148,6 +154,7 @@ export class RippleMap {
     this.#nodes = nodes;
     this.#allEdges = edges;
     if (!sameShape) {
+      this.#leave();
       const ids = new Set(nodes.map((node) => node.id));
       this.#edgeList = edges.filter((edge) => ids.has(edge.from) && ids.has(edge.to) && edge.kind !== 'contains');
       this.#layout = layoutRings(nodes, this.#edgeList);
@@ -165,6 +172,13 @@ export class RippleMap {
       this.#fitted = false;
     }
     if (this.#ready) this.#rebuild();
+  }
+
+  /** Remembers where everything is, so a new layout can be reached by moving instead of jumping. */
+  #leave(): void {
+    if (!this.#animate || !this.#ready || this.#index.size === 0) return;
+    this.#from = new Map([...this.#index].map(([id, i]) => [id, { ...this.#spots[i]! }]));
+    this.#morphStart = performance.now();
   }
 
   setFilter(accept: (node: MapNode) => boolean): void {
@@ -303,12 +317,32 @@ export class RippleMap {
       this.#marks.addChild(sprite);
       return sprite;
     });
-    if (!this.#fitted) this.fit(true);
+    if (!this.#fitted) this.fit(this.#from.size === 0);
+    this.#settle(performance.now());
     this.#drawWater();
     this.#drawEdges();
     this.#drawTrace();
     this.#drawWave();
     this.#touch();
+  }
+
+  /** Places every node for this moment of a move. Returns whether the move is still going. */
+  #settle(now: number): boolean {
+    const t = Math.min(1, Math.max(0, (now - this.#morphStart) / MORPH));
+    const ease = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+    this.#spots = this.#nodes.map((node) => {
+      const to = this.#layout.places.get(node.id)!;
+      const from = t < 1 ? this.#from.get(node.id) : undefined;
+      if (from) return { x: from.x + (to.x - from.x) * ease, y: from.y + (to.y - from.y) * ease, alpha: 1 };
+      return { x: to.x, y: to.y, alpha: this.#from.size > 0 && t < 1 ? Math.max(0, ease * 2 - 1) : 1 };
+    });
+    this.#sprites.forEach((sprite, i) => sprite.position.set(this.#spots[i]!.x, this.#spots[i]!.y));
+    const lines = this.#from.size > 0 && t < 1 ? Math.max(0, ease * 2 - 1) : 1;
+    this.#edges.alpha = lines;
+    this.#trace.alpha = lines;
+    this.#water.alpha = lines;
+    if (t >= 1) this.#from.clear();
+    return t < 1;
   }
 
   #drawWater(): void {
@@ -427,6 +461,7 @@ export class RippleMap {
       this.#touch();
     }
 
+    if (this.#from.size > 0 && this.#settle(now)) this.#touch();
     const { width, height } = this.size;
     const { x, y, scale } = this.#camera;
     this.#world.scale.set(scale);
@@ -450,6 +485,7 @@ export class RippleMap {
     const grow = Math.max(0.36, Math.min(1.5, 1 / Math.sqrt(scale)));
     const focus = this.#hovered ?? null;
     const near = focus ? this.#near.get(focus) : null;
+    let easing = false;
     for (let i = 0; i < this.#nodes.length; i++) {
       const sprite = this.#sprites[i]!;
       const node = this.#nodes[i]!;
@@ -459,11 +495,18 @@ export class RippleMap {
       sprite.visible = this.#visible[i]!;
       let alpha = reached ? 1 : node.label === 'NO KNOWN PATH' ? 1 : 0.14;
       if (near && node.id !== focus && !near.has(node.id)) alpha *= 0.35;
-      sprite.alpha = alpha;
+      alpha *= this.#spots[i]?.alpha ?? 1;
+      // Ease towards the wanted strength, so hovering and the ring never blink.
+      const gap = alpha - sprite.alpha;
+      if (this.#animate && Math.abs(gap) > 0.02) {
+        sprite.alpha += gap * 0.28;
+        easing = true;
+      } else sprite.alpha = alpha;
       // A node swells for a moment as the ring crosses it.
       const crossing = this.#progress < 1 && reached && node.label !== 'NO KNOWN PATH' ? Math.max(0, 1 - (wave - r) / 60) : 0;
-      sprite.scale.set((grow * (node.changed ? 1.35 : 1) * (1 + crossing * 0.8)) / 1);
+      sprite.scale.set(grow * (node.changed ? 1.35 : 1) * (1 + crossing * 0.8));
     }
+    if (easing) this.#touch();
   }
 
   #labels(): LabelSpot[] {
@@ -475,7 +518,7 @@ export class RippleMap {
     for (let i = 0; i < this.#nodes.length; i++) {
       if (!this.#visible[i]) continue;
       const node = this.#nodes[i]!;
-      const place = this.#layout.places.get(node.id)!;
+      const place = this.#spots[i] ?? this.#layout.places.get(node.id)!;
       const sx = (place.x - x) * scale + width / 2;
       const sy = (place.y - y) * scale + height / 2;
       if (sx < -40 || sy < -20 || sx > width + 40 || sy > height + 20) continue;
@@ -546,6 +589,7 @@ export class RippleMap {
   #onDown = (event: PointerEvent): void => {
     this.#app.canvas.setPointerCapture(event.pointerId);
     this.#pointers.set(event.pointerId, this.#local(event));
+    this.#velocity = { x: 0, y: 0, at: performance.now() };
     this.#dragged = 0;
     this.#spread = 0;
   };
@@ -577,7 +621,12 @@ export class RippleMap {
     }
     this.#dragged += Math.hypot(point.x - before.x, point.y - before.y);
     if (this.#dragged > 4) {
-      this.panBy(point.x - before.x, point.y - before.y);
+      const dx = point.x - before.x;
+      const dy = point.y - before.y;
+      const now = performance.now();
+      const dt = Math.max(1, now - this.#velocity.at);
+      this.#velocity = { x: this.#velocity.x * 0.6 + (dx / dt) * 0.4, y: this.#velocity.y * 0.6 + (dy / dt) * 0.4, at: now };
+      this.panBy(dx, dy);
       this.#camera = { ...this.#target };
     }
   };
@@ -586,6 +635,8 @@ export class RippleMap {
     const point = this.#pointers.get(event.pointerId);
     this.#pointers.delete(event.pointerId);
     if (point && event.type === 'pointerup' && this.#dragged <= 4) this.#events.onSelect(this.#hit(point));
+    // Let go while moving and the chart drifts to a stop.
+    else if (this.#animate && this.#pointers.size === 0 && this.#dragged < 90 * 50 && performance.now() - this.#velocity.at < 60) this.panBy(this.#velocity.x * 160, this.#velocity.y * 160);
   };
 
   #onLeave = (): void => {

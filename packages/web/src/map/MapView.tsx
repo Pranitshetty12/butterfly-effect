@@ -50,31 +50,43 @@ export function MapView({ nodes, edges, selected, ripple = null, filter, onSelec
 
   useEffect(() => {
     const element = host.current!;
-    const pool: HTMLSpanElement[] = [];
+    // One element per node, so names fade in and out instead of jumping between places.
+    const pool = new Map<string, HTMLSpanElement>();
     const paint = (spots: LabelSpot[]): void => {
       const parent = layer.current;
       if (!parent) return;
-      while (pool.length < spots.length) {
-        const span = document.createElement('span');
-        pool.push(span);
-        parent.append(span);
+      const wanted = new Set(spots.map((spot) => spot.id));
+      for (const [id, span] of pool) {
+        if (wanted.has(id) || span.dataset.leaving) continue;
+        span.dataset.leaving = '1';
+        span.style.opacity = '0';
+        setTimeout(() => {
+          if (!span.dataset.leaving) return;
+          span.remove();
+          pool.delete(id);
+        }, 180);
       }
-      pool.forEach((span, i) => {
-        const spot = spots[i];
-        if (!spot) {
-          span.style.display = 'none';
-          return;
+      for (const spot of spots) {
+        let span = pool.get(spot.id);
+        if (!span) {
+          span = document.createElement('span');
+          span.style.opacity = '0';
+          pool.set(spot.id, span);
+          parent.append(span);
         }
+        delete span.dataset.leaving;
+        const fresh = span.textContent === '';
         span.className = `map-label ${spot.side}${spot.strong ? ' strong' : ''}${spot.kind === 'feature' ? ' flows' : ''}${spot.kind === 'function' || spot.kind === 'column' || spot.kind === 'constant' ? ' codey' : ''}`;
-        span.style.display = '';
-        span.style.opacity = spot.faded ? '0.25' : spot.label === 'NO KNOWN PATH' && !spot.strong ? '0.7' : '1';
+        const opacity = spot.faded ? '0.25' : spot.label === 'NO KNOWN PATH' && !spot.strong ? '0.7' : '1';
+        if (fresh) requestAnimationFrame(() => (pool.get(spot.id)?.dataset.leaving ? undefined : pool.get(spot.id)?.style.setProperty('opacity', opacity)));
+        else span.style.opacity = opacity;
         span.style.transform = `translate(${spot.x.toFixed(1)}px, ${spot.y.toFixed(1)}px) ${spot.side === 'left' ? 'translate(-100%, -50%)' : spot.side === 'top' ? 'translate(-50%, -50%)' : 'translate(0, -50%)'}`;
         const text = spot.detail === '' ? spot.name : `${spot.name}\n${spot.detail}`;
         span.classList.toggle('deep', spot.detail !== '');
         span.style.width = spot.width > 0 ? `${spot.width}px` : '';
         if (span.textContent !== text) span.textContent = text;
         if (spot.detail !== '') span.style.transform = span.style.transform.replace(/-50%\)$/, '-0.7em)').replace(/translate\(0(px)?, -50%\)$/, 'translate(0, -0.7em)');
-      });
+      }
     };
     let last = 0;
     const instance = new RippleMap(
@@ -117,7 +129,7 @@ export function MapView({ nodes, edges, selected, ripple = null, filter, onSelec
       observer.disconnect();
       instance.destroy();
       map.current = null;
-      for (const span of pool) span.remove();
+      for (const span of pool.values()) span.remove();
     };
   }, [reduced]);
 
