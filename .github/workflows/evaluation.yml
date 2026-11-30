@@ -50,3 +50,20 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: 'engine-${{ matrix.set }}-${{ matrix.shard }}', path: packages/evaluation/raw }
+  oss:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { repo: [0, 1] }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: docker pull -q node:24-slim
+      - run: node --no-warnings packages/evaluation/src/oss.ts ${{ matrix.repo }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: 'oss-${{ matrix.repo }}', path: packages/evaluation/raw }
