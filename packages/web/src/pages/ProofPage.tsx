@@ -8,7 +8,8 @@ import { request } from '../lib/api.ts';
 import type { Verdict } from '../lib/api.ts';
 import { LABELS, LABEL_ORDER, plural } from '../lib/labels.ts';
 import type { Proof } from '../lib/labels.ts';
-import { outcomeText, pretty } from '../lib/values.ts';
+import { fieldChanges } from '../lib/fields.ts';
+import { outcomeText, pretty, readable } from '../lib/values.ts';
 
 export function ProofPage() {
   const { report, nodes } = useReport();
@@ -177,6 +178,7 @@ function ScenarioExample({ example }: { example: Extract<Example, { kind: 'scena
       {step !== null && (
         <div>
           <h3 className="mb-2 text-xl">The answer</h3>
+          <Fields before={example.old[step]} after={example.new[step]} />
           <SideBySide
             before={responseText(example.old[step])}
             after={responseText(example.new[step])}
@@ -216,6 +218,30 @@ function ScenarioExample({ example }: { example: Extract<Example, { kind: 'scena
       )}
     </section>
   );
+}
+
+/** The differing fields, before the full answers. */
+function Fields({ before, after }: { before: StepAnswer | undefined; after: StepAnswer | undefined }) {
+  if (!before || !after) return null;
+  const changes = fieldChanges({ status: before.status, ...asObject(readable(before.body)) }, { status: after.status, ...asObject(readable(after.body)) });
+  return (
+    <dl className="mb-4 grid max-w-3xl grid-cols-[minmax(0,auto)_auto_1fr] items-baseline gap-x-5 text-lg">
+      {changes.map((change) => (
+        <div key={change.path} className="contents">
+          <dt className="text-base text-quiet">{change.path}</dt>
+          <dd className="numeric max-w-72 truncate">{pretty(change.before)}</dd>
+          <dd className="numeric truncate font-medium text-coral">{pretty(change.after)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+type StepAnswer = Extract<Example, { kind: 'scenario' }>['old'][number];
+
+function asObject(value: unknown): Record<string, unknown> {
+  if (Array.isArray(value)) return { list: value };
+  return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : { body: value };
 }
 
 function responseText(result: Extract<Example, { kind: 'scenario' }>['old'][number] | undefined): string {
