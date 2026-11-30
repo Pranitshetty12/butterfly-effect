@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "scenarios": [
+    {
+      "name": "health check",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "/api/health"
+        }
+      ]
+    },
+    {
+      "name": "browse and compare prices",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "/api/products?sort=name"
+        },
+        {
+          "method": "GET",
+          "url": "/api/products?sort=price-asc"
+        },
+        {
+          "method": "GET",
+          "url": "/api/products?sort=price-desc"
+        },
+        {
+          "method": "GET",
+          "url": "/api/products?category=books&sort=price-asc"
+        },
+        {
+          "method": "GET",
+          "url": "/api/categories"
+        },
+        {
+          "method": "GET",
+          "url": "/api/products/MUG-01"
+        }
+      ]
+    },
+    {
+      "name": "a new customer buys two tide tables",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "/api/carts",
+          "body": {
+            "customerId": 1
+          }
+        },
+        {
+          "method": "PUT",
+          "url": "/api/carts/4/items/BOK-01",
+          "body": {
+            "quantity": 1
+          }
+        },
+        {
+          "method": "PUT",
+          "url": "/api/carts/4/items/PEN-01",
+          "body": {
+            "quantity": 3
+          }
+        },
+        {
+          "method": "GET",
+          "url": "/api/carts/4"
+        },
+        {
+          "method": "POST",
+          "url": "/api/orders",
+          "body": {
+            "cartId": 4
+          }
+        },
+        {
+          "method": "GET",
+          "url": "/api/orders/5"
+        },
+        {
+          "method": "GET",
+          "url": "/api/orders/5/invoice"
+        }
+      ]
+    },
+    {
+      "name": "a silver member spends exactly the minimum",
+      "steps": [
+        {
+          "method": "PUT",
+          "url": "/api/carts/2/items/LMP-01",
+          "body": {
+            "quantity": 0
+          }
+        },
+        {
+          "method": "PUT",
+          "url": "/api/carts/2/items/TEA-01",
+          "body": {
+            "quantity": 0
+          }
+        },
+        {
+          "method": "PUT",
+          "url": "/api/carts/2/items/BOK-02",
+          "body": {
+            "quantity": 1
+          }
+        },
+        {
+          "method": "PUT",
+          "url": "/api/carts/2/items/TEA-02",
+          "body": {
+            "quantity": 1
+          }
+        },
+        {
+          "method": "PUT",
+          "url": "/api/carts/2/items/MUG-01",
+          "body": {
+            "quantity": 1
+          }
+        },
+        {
+          "method": "POST",
+          "url": "/api/carts/2/discount",
+          "body": {
+            "code": "tide10"
+          }
+        },
+        {
+          "method": "POST",
+          "url": "/api/carts/2/discount",
+          "body": {
+            "code": "summer"
+          }
+        },
+        {
+          "method": "POST",
+          "url": "/api/carts/2/discount",
+          "body": {
+            "code": "welcome5"
+          }
+        }
+      ]
+    },
+    {
+      "name": "checkout and change of mind",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "/api/orders",
+          "body": {
+            "cartId": 3
+          }
+        },
+        {
+          "method": "POST",
+          "url": "/api/orders/6/cancel"
+        },
+        {
+          "method": "POST",
+          "url": "/api/orders/6/cancel"
+        },
+        {
+          "method": "GET",
+          "url": "/api/inventory"
+        }
+      ]
+    },
+    {
+      "name": "account page",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "/api/customers/1"
+        },
+        {
+          "method": "GET",
+          "url": "/api/customers/2"
+        },
+        {
+          "method": "PATCH",
+          "url": "/api/customers/2",
+          "body": {
+            "company": null
+          }
+        },
+        {
+          "method": "GET",
+          "url": "/api/customers/2"
+        },
+        {
+          "method": "GET",
+          "url": "/api/orders?customerId=1"
+        }
+      ]
+    },
+    {
+      "name": "morning stock round",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "/api/reports/low-stock"
+        },
+        {
+          "method": "POST",
+          "url": "/api/inventory/BLK-01/adjust",
+          "body": {
+            "delta": 4
+          }
+        },
+        {
+          "method": "POST",
+          "url": "/api/inventory/TEA-02/adjust",
+          "body": {
+            "delta": -2
+          }
+        },
+        {
+          "method": "GET",
+          "url": "/api/inventory"
+        }
+      ]
+    },
+    {
+      "name": "month end",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "/api/reports/sales"
+        },
+        {
+          "method": "GET",
+          "url": "/api/reports/tax"
+        },
+        {
+          "method": "GET",
+          "url": "/api/invoices"
+        },
+        {
+          "method": "GET",
+          "url": "/api/orders/1/invoice"
+        }
+      ]
+    },
+    {
+      "name": "mistakes",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "/api/products/NOPE"
+        },
+        {
+          "method": "GET",
+          "url": "/api/products?sort=random"
+        },
+        {
+          "method": "PUT",
+          "url": "/api/carts/1/items/MUG-01",
+          "body": {
+            "quantity": 120
+          }
+        },
+        {
+          "method": "POST",
+          "url": "/api/orders",
+          "body": {
+            "cartId": 999
+          }
+        },
+        {
+          "method": "GET",
+          "url": "/api/orders/2/invoice/extra"
+        }
+      ]
+    }
+  ]
+}

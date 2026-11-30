@@ -1,0 +1,17 @@
+{
+  "name": "Tidewater Shop",
+  "sources": ["src"],
+  "tests": ["test"],
+  "app": { "module": "src/server/app.ts", "export": "buildApp", "isolation": "app" },
+  "prisma": { "schema": "prisma/schema.prisma", "migrations": "prisma/migrations", "seed": "prisma/seed.sql" },
+  "recordings": ["recordings/storefront.json"],
+  "features": [
+    { "name": "Browse the catalog", "components": ["CatalogPage", "ProductPage"] },
+    { "name": "Cart and discounts", "components": ["CartPage"] },
+    { "name": "Checkout", "components": ["CheckoutPage"] },
+    { "name": "Orders and invoices", "components": ["OrderPage", "InvoicesPage"] },
+    { "name": "Customer account", "components": ["AccountPage"] },
+    { "name": "Inventory desk", "components": ["InventoryPage"] },
+    { "name": "Business reports", "components": ["ReportsPage"] }
+  ]
+}

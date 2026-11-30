@@ -1,0 +1,89 @@
+[
+  {
+    "id": "currency-rounding",
+    "title": "Round half a cent down",
+    "story": "Someone nudges the rounding point from 0.5 to 0.49 while chasing a float bug.",
+    "edits": [
+      {
+        "file": "src/domain/money.ts",
+        "find": "export const ROUNDING_POINT = 0.5;",
+        "replace": "export const ROUNDING_POINT = 0.49;"
+      }
+    ]
+  },
+  {
+    "id": "discount-boundary",
+    "title": "Discount minimum becomes exclusive",
+    "story": "Spending exactly the minimum no longer earns the discount.",
+    "edits": [
+      {
+        "file": "src/domain/discount.ts",
+        "find": "return subtotalCents >= minSpendCents;",
+        "replace": "return subtotalCents > minSpendCents;"
+      }
+    ]
+  },
+  {
+    "id": "sort-order",
+    "title": "Drop the price tie-break",
+    "story": "Products with the same price now keep whatever order the database returned.",
+    "edits": [
+      {
+        "file": "src/domain/sorting.ts",
+        "find": "return a.priceCents - b.priceCents || byName(a, b);",
+        "replace": "return a.priceCents - b.priceCents;"
+      }
+    ]
+  },
+  {
+    "id": "nullable-field",
+    "title": "Assume every customer has a company",
+    "story": "A null check disappears from the billing name.",
+    "edits": [
+      {
+        "file": "src/domain/invoice.ts",
+        "find": "return company ? `${name} (${company.trim()})` : name;",
+        "replace": "return `${name} (${company!.trim()})`;"
+      }
+    ]
+  },
+  {
+    "id": "timezone",
+    "title": "Report days in UTC",
+    "story": "Day boundaries move from the shop's own time zone to UTC.",
+    "edits": [
+      {
+        "file": "src/domain/dates.ts",
+        "find": "export const SHOP_TIME_ZONE = 'America/New_York';",
+        "replace": "export const SHOP_TIME_ZONE = 'UTC';"
+      }
+    ]
+  },
+  {
+    "id": "refactor-only",
+    "title": "Refactor with no behavior change",
+    "story": "Pricing and money helpers are rewritten in another style. Nothing should change.",
+    "edits": [
+      {
+        "file": "src/domain/money.ts",
+        "find": "  let total = 0;\n  for (const value of values) total += value;\n  return total;",
+        "replace": "  return values.reduce((total, value) => total + value, 0);"
+      },
+      {
+        "file": "src/domain/money.ts",
+        "find": "  return Math.floor(amount + ROUNDING_POINT);",
+        "replace": "  const shifted = amount + ROUNDING_POINT;\n  return Math.floor(shifted);"
+      },
+      {
+        "file": "src/domain/pricing.ts",
+        "find": "  return unitPriceCents * quantity;",
+        "replace": "  const total = quantity * unitPriceCents;\n  return total;"
+      },
+      {
+        "file": "src/domain/inventory.ts",
+        "find": "  return Math.max(0, level.onHand - level.reserved);",
+        "replace": "  const left = level.onHand - level.reserved;\n  return left > 0 ? left : 0;"
+      }
+    ]
+  }
+]
