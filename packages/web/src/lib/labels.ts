@@ -6,6 +6,11 @@ export type Proof = Report['proofs'][number];
 export type Edge = Report['edges'][number];
 export type Layer = ReportNode['layer'];
 
+/*
+ * The four marks must be told apart at a glance and by colour-blind readers, so their
+ * colours are checked by computation, not by eye. Every pair is at least 14 apart for
+ * protan and deutan vision in both themes. Text never takes a label's colour.
+ */
 export interface LabelInfo {
   text: string;
   short: string;
