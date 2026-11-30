@@ -19,7 +19,7 @@ test('repository text never runs', async ({ page }) => {
     body.summary = { ...(poison(body.summary) as object), id: 'evil' };
     await route.fulfill({ json: body });
   });
-  for (const tab of ['', '?view=list', '?node=route%3AGET%20%2Fapi%2Forders%2F%3Aid%2Finvoice', '/proof', '/code', '/tests']) {
+  for (const tab of ['', '/map', '/map?view=list', '/map?node=route%3AGET%20%2Fapi%2Forders%2F%3Aid%2Finvoice', '/proof', '/code', '/tests']) {
     await page.goto(`/r/evil${tab}`);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('<img src=x');
     await page.waitForTimeout(300);

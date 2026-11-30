@@ -1,9 +1,37 @@
 import { expect, test } from '@playwright/test';
 
 const HERO = '/r/currency-rounding';
+const MAP = `${HERO}/map`;
+
+test('the findings read in one sentence and lead to proof', async ({ page }) => {
+  await page.goto(HERO);
+  const seen = page.getByRole('region', { name: 'Where people see it' });
+  await expect(seen.getByText('Orders and invoices')).toBeVisible();
+  await expect(seen).toContainText('$10.31');
+  await expect(seen).toContainText('Inventory desk');
+  await expect(page.getByRole('region', { name: 'Functions that answer differently' })).toContainText('roundCents');
+  await page.getByRole('link', { name: 'See the proof' }).click();
+  await expect(page.getByRole('heading', { name: 'What differs' })).toBeVisible();
+});
+
+test('a change nothing could be proven about says so plainly', async ({ page }) => {
+  await page.goto('/r/refactor-only');
+  await expect(page.getByRole('heading', { name: 'No difference was found.' })).toBeVisible();
+  await expect(page.getByText(/does not remove it/)).toBeVisible();
+  await page.goto('/r/discount-boundary');
+  await expect(page.getByRole('heading', { name: /but no screen showed it/ })).toBeVisible();
+});
+
+test('the map starts with what is proven and can show everything', async ({ page }) => {
+  await page.goto(`${MAP}?view=list`);
+  await expect(page.getByRole('button', { name: /^roundCents/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^dueDay/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Everything' }).click();
+  await expect(page.getByRole('button', { name: /^dueDay/ })).toHaveCount(1);
+});
 
 test('the map can be driven from the keyboard', async ({ page }) => {
-  await page.goto(HERO);
+  await page.goto(MAP);
   const map = page.getByRole('application', { name: /Ripple map/ });
   await map.focus();
   await map.press('ArrowRight');
@@ -16,7 +44,7 @@ test('the map can be driven from the keyboard', async ({ page }) => {
 });
 
 test('search finds a part and shows its path', async ({ page }) => {
-  await page.goto(HERO);
+  await page.goto(MAP);
   await page.getByRole('searchbox', { name: 'Find on the map' }).fill('/invoice');
   await page.getByRole('button', { name: /GET \/api\/orders\/:id\/invoice/ }).click();
   await expect(page.getByRole('complementary', { name: 'Details' }).getByText('Proven', { exact: true })).toBeVisible();
@@ -24,14 +52,15 @@ test('search finds a part and shows its path', async ({ page }) => {
 });
 
 test('the list holds what the map holds', async ({ page }) => {
-  await page.goto(`${HERO}?view=list`);
+  await page.goto(`${MAP}?view=list`);
   for (const ring of ['Rules', 'Services', 'Tables', 'Routes', 'Screens', 'Features']) await expect(page.getByRole('region', { name: ring, exact: true })).toBeVisible();
   await page.getByRole('button', { name: /^roundCents/ }).click();
   await expect(page).toHaveURL(/roundCents/);
 });
 
 test('filters hide rings and labels', async ({ page }) => {
-  await page.goto(`${HERO}?view=list`);
+  await page.goto(`${MAP}?view=list`);
+  await page.getByRole('button', { name: 'Everything' }).click();
   await page.getByRole('button', { name: 'Filter' }).click();
   await page.getByRole('checkbox', { name: 'Possible' }).uncheck();
   await page.getByRole('checkbox', { name: 'Tables' }).uncheck();
@@ -40,7 +69,7 @@ test('filters hide rings and labels', async ({ page }) => {
 });
 
 test('replay and the scrubber', async ({ page }) => {
-  await page.goto(HERO);
+  await page.goto(MAP);
   const scrubber = page.getByLabel('How far the ripple has travelled');
   await scrubber.fill('0.4');
   await expect(scrubber).toHaveAttribute('aria-valuetext', '40 percent');
@@ -71,7 +100,7 @@ test('code and tests are linked to the graph', async ({ page }) => {
 
 test('the palette jumps anywhere', async ({ page }) => {
   await page.goto(HERO);
-  await expect(page.getByRole('heading', { name: 'The drop' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'See the proof' })).toBeVisible();
   await page.keyboard.press('Control+k');
   await page.getByRole('combobox', { name: 'Search commands' }).fill('lineTax');
   await page.keyboard.press('Enter');
@@ -86,7 +115,7 @@ test('saving an image downloads a PNG', async ({ page }) => {
 
 test('reduced motion shows the finished ripple at once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(HERO);
+  await page.goto(MAP);
   await expect(page.getByRole('button', { name: 'Replay' })).toBeVisible();
 });
 
