@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { NavLink, Outlet, useParams } from 'react-router';
-import { Mark } from '../components/Mark.tsx';
+
 import { Problem, Waiting } from '../components/State.tsx';
 import { useApi } from '../lib/api.ts';
 import type { Loaded } from '../lib/api.ts';
 import { useTitle } from '../lib/hooks.ts';
-import { LABELS, LABEL_ORDER, plural } from '../lib/labels.ts';
+import { plural } from '../lib/labels.ts';
 import { download, shareImage } from '../lib/share.ts';
 import { ReportContext } from './report-context.tsx';
 
@@ -40,21 +40,17 @@ export function ReportPage() {
               <span className="ml-3 inline-block text-sm">{summary.origin === 'recorded' ? 'Recorded engine output' : 'Run on this machine'}</span>
             </p>
           </div>
-          <ul className="numeric flex flex-wrap gap-x-5 gap-y-1 pb-1 md:ml-auto" aria-label="Labels in this report">
-            {LABEL_ORDER.filter((label) => summary.counts[label]! > 0).map((label) => (
-              <li key={label} className="flex items-center gap-1.5" title={LABELS[label].meaning}>
-                <Mark label={label} />
-                <b className="font-medium">{summary.counts[label]}</b> <span className="text-quiet">{LABELS[label].short}</span>
-              </li>
-            ))}
-          </ul>
+
         </div>
         <nav aria-label="Report" className="mt-2 flex flex-wrap items-center gap-x-3 sm:gap-x-6">
           <NavLink end to={`/r/${summary.id}`} className={tab}>
-            Ripple
+            Findings
           </NavLink>
           <NavLink to={`/r/${summary.id}/proof`} className={tab}>
             Proof
+          </NavLink>
+          <NavLink to={`/r/${summary.id}/map`} className={tab}>
+            Map
           </NavLink>
           <NavLink to={`/r/${summary.id}/code`} className={tab}>
             Code

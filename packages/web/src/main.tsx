@@ -7,6 +7,7 @@ import { BenchPage } from './pages/BenchPage.tsx';
 import { ChangesPage } from './pages/ChangesPage.tsx';
 import { CodePage } from './pages/CodePage.tsx';
 import { EvaluationPage } from './pages/EvaluationPage.tsx';
+import { FindingsPage } from './pages/FindingsPage.tsx';
 import { ImpactPage } from './pages/ImpactPage.tsx';
 import { LandingPage } from './pages/LandingPage.tsx';
 import { ProofPage } from './pages/ProofPage.tsx';
@@ -36,7 +37,8 @@ createRoot(document.getElementById('root')!).render(
             <Route path="evaluation" element={<EvaluationPage />} />
             <Route path="bench" element={<BenchPage />} />
             <Route path="r/:id" element={<ReportPage />}>
-              <Route index element={<ImpactPage />} />
+              <Route index element={<FindingsPage />} />
+              <Route path="map" element={<ImpactPage />} />
               <Route path="proof" element={<ProofPage />} />
               <Route path="code" element={<CodePage />} />
               <Route path="tests" element={<TestsPage />} />
