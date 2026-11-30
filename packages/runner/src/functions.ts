@@ -5,6 +5,7 @@ import type { FunctionTarget } from '@butterfly/analyzer';
 import { argumentsFor } from './generate.ts';
 import type { Control, Outcome, Proof, Reproduction } from './report.ts';
 import { callText, functionTest } from './reproduction.ts';
+import { complexity, minimize } from './simplify.ts';
 import type { Channel, Job } from './sandbox.ts';
 
 export interface Channels {
@@ -83,25 +84,15 @@ export async function proveFunction(channels: Channels, target: FunctionTarget, 
     const [oldA, newA] = await Promise.all([call(channels.old, target, samples, true), call(channels.new, target, samples, true)]);
     const [oldB, newB] = await Promise.all([call(channels.old, target, samples, true), call(channels.new, target, samples, true)]);
     const controls = { old: controlOf(oldA, oldB), new: controlOf(newA, newB) };
-    const first = samples.findIndex((_, i) => !same(oldA[i], newA[i]));
-    if (first < 0 || !controls.old.agreed || !controls.new.agreed) {
+    const differing = samples.filter((_, i) => !same(oldA[i], newA[i])).sort((a, b) => complexity(a) - complexity(b));
+    if (differing.length === 0 || !controls.old.agreed || !controls.new.agreed) {
       return finish({ ...decideLabel(controls, false, null), inputsTried: samples.length, controls });
     }
-    const known = new Map<string, boolean>(samples.map((args, i) => [JSON.stringify(args), !same(oldA[i], newA[i])]));
-    const differs = async (args: unknown[]): Promise<boolean> => {
-      const key = JSON.stringify(args);
-      const cached = known.get(key);
-      if (cached !== undefined) return cached;
-      const [a, b] = await Promise.all([call(channels.old, target, [args]), call(channels.new, target, [args])]);
-      const result = !same(a[0], b[0]);
-      known.set(key, result);
-      return result;
-    };
-    const check = await fc.check(
-      fc.asyncProperty(arbitrary, async (args) => !(await differs(args))),
-      { seed: SEED, numRuns, endOnFailure: false, interruptAfterTimeLimit: 20_000 },
-    );
-    const smallest = check.counterexample?.[0] ?? samples[first]!;
+    const first = differing[0]!;
+    const { args: smallest, steps } = await minimize(first, async (batch) => {
+      const [a, b] = await Promise.all([call(channels.old, target, batch), call(channels.new, target, batch)]);
+      return batch.map((_, i) => !same(a[i], b[i]));
+    });
     const [[oldOutcome], [newOutcome]] = await Promise.all([call(channels.old, target, [smallest], true), call(channels.new, target, [smallest], true)]);
     const reproduction = await reproduce(channels, target, smallest, oldOutcome!, newOutcome!);
     return finish({
@@ -115,8 +106,8 @@ export async function proveFunction(channels: Channels, target: FunctionTarget, 
         argsText: callText(target, smallest),
         old: oldOutcome!,
         new: newOutcome!,
-        shrinks: check.numShrinks,
-        firstArgsText: callText(target, samples[first]!),
+        shrinks: steps,
+        firstArgsText: callText(target, first),
       },
       test: functionTest(target, smallest, oldOutcome!),
     });
