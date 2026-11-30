@@ -316,7 +316,7 @@ export function analyze(project: Project): Analysis {
         }
       } else if (ts.isIdentifier(node) && !isDeclarationName(node)) {
         const target = resolve(node);
-        if (target && target.kind !== 'type') link(node, target, current);
+        if (target && target.kind !== 'type' && !isPlainWrite(node)) link(node, target, current);
       }
       ts.forEachChild(node, (child) => visit(child, current, describes));
     };
@@ -452,6 +452,12 @@ function looseStatements(source: ts.SourceFile): ts.Node[] {
       !ts.isVariableStatement(item) &&
       !ts.isModuleDeclaration(item),
   );
+}
+
+/** `x = ...` writes x without reading it. */
+function isPlainWrite(node: ts.Identifier): boolean {
+  const parent = node.parent;
+  return ts.isBinaryExpression(parent) && parent.left === node && parent.operatorToken.kind === ts.SyntaxKind.EqualsToken;
 }
 
 /** Literals, and values read straight off a parameter, carry nothing the caller computed. */
