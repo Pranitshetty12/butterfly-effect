@@ -42,3 +42,15 @@ jobs:
         with: { node-version: 24 }
       - run: node scripts/scan-secrets.mjs
       - run: node scripts/demo-repo.mjs
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: node scripts/demo-repo.mjs
+      - run: pnpm butterfly analyze main currency-rounding --repo .butterfly/demo-repo --static
