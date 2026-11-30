@@ -21,7 +21,7 @@ The sandbox applies `prisma/migrations/*/migration.sql` with `psql`. This needs 
 No bind mounts at all. The container root filesystem is read-only, dependencies live in an image layer, and source is piped into a size-limited tmpfs.
 
 ## D8. Container work runs on GitHub-hosted runners
-The development machine has 8 GB of memory, shared with other work, and could not run two versions plus Postgres. Container tests, the recorded results and the evaluation ran on GitHub-hosted runners. Interface work and the drawing measurements ran locally.
+The development machine has 8 GB of memory, shared with other work, and could not run two versions plus Postgres. Container tests, the recorded results and the evaluation ran on GitHub-hosted runners. Interface work and the drawing measurements ran locally. One full analysis was later run on the Windows development machine and gave the same three proven results as on Linux.
 
 ## D9. Arguments carry influence one way
 A function handed a changed argument can store it or pass it on, but its other callers are not affected. Found when `GET /api/invoices` was missing from the hero change.
