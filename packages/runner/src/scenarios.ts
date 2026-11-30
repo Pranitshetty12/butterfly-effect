@@ -124,6 +124,8 @@ export function shrinkCandidates(scenario: Scenario): Scenario[] {
   const make = (next: Scenario['steps']): void => {
     if (next.length > 0) out.push({ ...scenario, origin: 'shrunk', steps: next });
   };
+  const last = steps.at(-1)!;
+  if (steps.slice(0, -1).some((step) => step.method === 'GET')) make([...steps.slice(0, -1).filter((step) => step.method !== 'GET'), last]);
   if (steps.length > 2) {
     const half = Math.ceil(steps.length / 2);
     make(steps.slice(0, half));
