@@ -9,9 +9,9 @@ Resume point for a new session. Requirements: [REQUIREMENTS.md](REQUIREMENTS.md)
 | M3 Gate: hero change end to end | done |
 | M4 Runtime graph, proof runner | done |
 | M5 Design system, API, impact and proof views | done |
-| M6 Landing, remaining screens | in progress |
-| M7 Action, security, accessibility, performance | not started |
-| M8 Evaluation | not started |
-| M9 Polish, docs, v1.0 | not started |
+| M6 Landing, remaining screens | done |
+| M7 Action, security, accessibility, performance | done |
+| M8 Evaluation | done |
+| M9 Polish, docs, v1.0 | done |
 
-**Next step:** M6 polish of screens, then M7 (GitHub Action, security and accessibility tests, measured drawing speed).
+**Next step:** none. Possible follow-ups are listed in DECISIONS.md and ANALYSIS_LIMITS.md.
