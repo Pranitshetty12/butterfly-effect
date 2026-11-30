@@ -49,7 +49,8 @@ describe('the hero change', () => {
   });
 
   test('routes that only share a table are not proven', () => {
-    expect(report.nodes.find((node) => node.id === 'route:GET /api/products')!.label).toBe('POSSIBLE');
+    const products = report.nodes.find((node) => node.id === 'route:GET /api/products')!;
+    expect([products.label, products.reason]).toEqual(['POSSIBLE', expect.any(String)]);
     expect(report.nodes.find((node) => node.id === 'route:GET /api/categories')!.label).toBe('NO KNOWN PATH');
   });
 
