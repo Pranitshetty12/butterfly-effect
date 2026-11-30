@@ -5,7 +5,7 @@ const MAP = `${HERO}/map`;
 
 test('the findings read in one sentence and lead to proof', async ({ page }) => {
   await page.goto(HERO);
-  const seen = page.getByRole('region', { name: 'Where people see it' });
+  const seen = page.getByRole('region', { name: 'Where it reaches people' });
   await expect(seen.getByText('Orders and invoices')).toBeVisible();
   await expect(seen).toContainText('$10.31');
   await expect(seen).toContainText('Inventory desk');
@@ -19,7 +19,7 @@ test('a change nothing could be proven about says so plainly', async ({ page }) 
   await expect(page.getByRole('heading', { name: 'No difference was found.' })).toBeVisible();
   await expect(page.getByText(/does not remove it/)).toBeVisible();
   await page.goto('/r/discount-boundary');
-  await expect(page.getByRole('heading', { name: /but no screen showed it/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /but no request did/ })).toBeVisible();
 });
 
 test('the map starts with what is proven and can show everything', async ({ page }) => {

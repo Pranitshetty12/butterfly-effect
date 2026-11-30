@@ -142,7 +142,7 @@ function Pond({ data }: { data: Landing }) {
           </p>
         </div>
         <div className="row-start-2 flex flex-col justify-center gap-5 border-y border-contour bg-basin px-4 py-6 sm:px-8 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:border-y-0 lg:border-l xl:px-12">
-          <h2 className="text-xl">What people see in each part of the shop</h2>
+          <h2 className="text-xl">What each part of the shop gets</h2>
           <Flow found={stop.found} compact beat={at} />
           <p className="text-sm text-quiet">
             Recorded engine output from {data.recordedAt.slice(0, 10)}, shop commit {data.commit.slice(0, 7)}

@@ -149,7 +149,7 @@ export function Flow({ found, report, compact = false, beat }: FlowProps) {
 
       <section aria-label="What changed" className={`relative flex flex-col ${compact ? 'justify-center' : ''}`}>
         {compact ? (
-          <div data-flow="start" className="mx-auto aspect-square w-28 lg:w-36">
+          <div data-flow="start" className="mx-auto hidden aspect-square w-36 lg:block">
             <Drop beat={beat} alive={changed.length > 0} />
           </div>
         ) : (
@@ -196,8 +196,8 @@ export function Flow({ found, report, compact = false, beat }: FlowProps) {
         </section>
       )}
 
-      <section aria-label="Where people see it" className="relative flex min-w-0 flex-col">
-        {!compact && rows.length > 0 && <h2 className="mb-2 text-base text-quiet">{changed.length > 0 ? 'People see it here' : 'Checked here, and nothing differed'}</h2>}
+      <section aria-label="Where it reaches people" className="relative flex min-w-0 flex-col">
+        {!compact && rows.length > 0 && <h2 className="mb-2 text-base text-quiet">{changed.length > 0 ? 'Reaches people here' : 'Checked here, and nothing differed'}</h2>}
         <ul className={`flex flex-col ${compact ? 'gap-2' : 'gap-1.5'}`}>
           {rows.map((area, i) => (
             <AreaRow key={area.id} area={area} report={report} compact={compact} calm={found.tone === 'calm'} delay={fresh || compact ? (showRules ? 0.85 : 0.4) + i * 0.04 : 0} faded={dim([area.id, ...area.via])} onLight={(on) => setLit(on ? area.id : null)} />

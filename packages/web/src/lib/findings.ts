@@ -287,11 +287,11 @@ export function findingsOf(report: Report): Findings {
     const parts = [routes > 0 ? count(routes, 'request') : '', rules.length > 0 ? count(rules.length, 'function') : ''].filter(Boolean).join(' and ');
     const answers = routes + rules.length === 1 ? 'answers' : 'answer';
     if (routes > 0) {
-      verdict = changedAreas > 0 ? `${subject(report)} changed, and ${changedAreas} of ${real.length} product areas ${changedAreas === 1 ? 'shows' : 'show'} it.` : `${count(routes, 'request')} now ${routes === 1 ? 'answers' : 'answer'} differently.`;
+      verdict = changedAreas > 0 ? `${subject(report)} changed, and it reaches ${changedAreas} of ${real.length} product areas.` : `${count(routes, 'request')} now ${routes === 1 ? 'answers' : 'answer'} differently.`;
       detail = `${parts} ${answers} differently${failing > 0 ? `, and ${count(failing, 'request')} now ${failing === 1 ? 'fails' : 'fail'}` : ''}. Every difference came back in 5 of 5 repeats.`;
     } else {
-      verdict = `${count(rules.length, 'function')} now ${rules.length === 1 ? 'answers' : 'answer'} differently${real.length > 0 ? ', but no screen showed it' : ''}.`;
-      detail = real.length > 0 ? 'The difference is real for direct inputs. No request that was tried hit it, so it can still reach a screen.' : 'Every difference came back in 5 of 5 repeats.';
+      verdict = `${count(rules.length, 'function')} now ${rules.length === 1 ? 'answers' : 'answer'} differently${real.length > 0 ? ', but no request did' : ''}.`;
+      detail = real.length > 0 ? 'The difference is real for direct inputs. No request that was tried hit it, so it can still reach people.' : 'Every difference came back in 5 of 5 repeats.';
     }
   } else if (report.sandbox.status !== 'used') {
     tone = 'unclear';

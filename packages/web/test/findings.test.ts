@@ -9,7 +9,7 @@ const recorded = (id: string) => findingsOf(expandReport(JSON.parse(readFileSync
 describe('recorded reports read plainly', () => {
   test('the hero change', () => {
     const found = recorded('currency-rounding');
-    expect(found.verdict).toBe('One number changed, and 6 of 7 product areas show it.');
+    expect(found.verdict).toBe('One number changed, and it reaches 6 of 7 product areas.');
     expect(found.tone).toBe('changed');
     expect(found.rules[0]).toMatchObject({ name: 'roundCents', call: 'roundCents(0.5)', change: { before: '1', after: '0' } });
     const orders = found.areas.find((area) => area.name === 'Orders and invoices')!;
@@ -20,7 +20,7 @@ describe('recorded reports read plainly', () => {
   });
   test('a change no screen showed', () => {
     const found = recorded('discount-boundary');
-    expect(found.verdict).toBe('4 functions now answer differently, but no screen showed it.');
+    expect(found.verdict).toBe('4 functions now answer differently, but no request did.');
     expect(found.areas.some((area) => area.status === 'changed')).toBe(false);
   });
   test('a new order of the same items', () => {
