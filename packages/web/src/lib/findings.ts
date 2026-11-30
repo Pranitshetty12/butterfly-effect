@@ -105,9 +105,16 @@ export function valueChange(before: unknown, after: unknown): BeforeAfter {
   if (isObject(before) && isObject(after)) {
     const wrap = (value: unknown): unknown => (Array.isArray(value) ? { list: value } : value);
     const change = telling(fieldChanges(wrap(before), wrap(after), '', 60));
-    if (change) return { what: fieldName(change.path), before: show(change.before), after: show(change.after) };
+    if (change) return described(change.path, change.before, change.after);
   }
   return { what: 'result', before: show(before), after: show(after) };
+}
+
+/** Whole cents read better as money. Only the unit changes, never the amount. */
+function described(path: string, before: unknown, after: unknown): BeforeAfter {
+  const cents = /cents$/i.test(path) && Number.isInteger(before) && Number.isInteger(after);
+  const money = (value: unknown): string => (Number(value) / 100).toFixed(2);
+  return { what: cents ? fieldName(path).replace(/ \(cents\)$/, '') : fieldName(path), before: cents ? money(before) : show(before), after: cents ? money(after) : show(after) };
 }
 
 type Example = NonNullable<Proof['example']>;
@@ -126,7 +133,10 @@ function requestChange(example: Extract<Example, { kind: 'scenario' }>): BeforeA
   const row = example.database[0];
   if (row) {
     const column = row.columns.find((name) => TELLING.slice(0, 2).some((pattern) => pattern.test(name))) ?? row.columns[0] ?? '';
-    if (row.kind === 'changed') return { what: `stored ${row.table.toLowerCase()} ${fieldName(column)}`, before: show(row.before?.[column]), after: show(row.after?.[column]) };
+    if (row.kind === 'changed') {
+      const change = described(column, row.before?.[column], row.after?.[column]);
+      return { ...change, what: `stored ${row.table.toLowerCase()} ${change.what}` };
+    }
     return { what: `stored ${row.table.toLowerCase()} row`, before: row.kind === 'added' ? 'absent' : 'present', after: row.kind === 'added' ? 'present' : 'absent' };
   }
   return { what: 'answer', before: 'one way', after: 'another way' };
