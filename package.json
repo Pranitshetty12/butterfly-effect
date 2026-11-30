@@ -9,7 +9,11 @@
     "node": ">=24"
   },
   "scripts": {
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "test": "vitest run --project unit",
+    "test:container": "vitest run --project container",
+    "demo:repo": "node scripts/demo-repo.mjs",
+    "butterfly": "node packages/cli/src/main.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
