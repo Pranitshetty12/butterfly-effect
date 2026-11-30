@@ -231,6 +231,15 @@ importers:
         specifier: workspace:*
         version: link:../runner
 
+  packages/evaluation:
+    dependencies:
+      '@butterfly/analyzer':
+        specifier: workspace:*
+        version: link:../analyzer
+      '@butterfly/runner':
+        specifier: workspace:*
+        version: link:../runner
+
   packages/runner:
     dependencies:
       '@butterfly/analyzer':
