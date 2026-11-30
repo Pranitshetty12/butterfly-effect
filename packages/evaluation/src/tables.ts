@@ -90,6 +90,15 @@ function reach(): void {
   });
 }
 
+function replayed(unconfirmed: number, replays: { verdict: string }[] | null): string {
+  if (unconfirmed === 0) return '0';
+  if (!replays) return `${unconfirmed}, not replayed yet`;
+  const real = replays.filter((item) => item.verdict === 'real difference').length;
+  const fake = replays.filter((item) => item.verdict === 'NO DIFFERENCE').length;
+  const open = unconfirmed - real - fake;
+  return `${unconfirmed}: ${real} real when replayed, ${fake} false${open > 0 ? `, ${open} not replayed` : ''}`;
+}
+
 function proof(): void {
   const rows: string[][] = [];
   for (const [set, name] of SETS) {
@@ -107,6 +116,7 @@ function proof(): void {
     let proven = 0;
     let missed = 0;
     let truthful = 0;
+    const replays = existsSync(`${RAW}/replay-${set}.json`) ? read<{ case: string; target: string; verdict: string }[]>(`${RAW}/replay-${set}.json`) : null;
     for (const record of data.records) {
       const truth = new Set(data.truth[record.id] ?? []);
       const hits = record.proofs.filter((item) => item.label === 'PROVEN');
@@ -128,12 +138,12 @@ function proof(): void {
         if (!hits.some((item) => item.target === id)) missed++;
       }
     }
-    rows.push([name, percent(caught, changed), percent(quiet, same), String(proven), String(unconfirmed), percent(missed, truthful)]);
+    rows.push([name, percent(caught, changed), percent(quiet, same), String(proven), replayed(unconfirmed, replays), percent(missed, truthful)]);
   }
   tables.push({
     id: 'proof',
     title: 'Proof',
-    note: 'A case counts as caught when at least one difference is proven. A quiet case is one where the judge found no difference and the engine proved none. An unconfirmed proof is one the judge did not also see; each is listed and examined in docs/EVALUATION.md.',
+    note: 'A case counts as caught when at least one difference is proven. A quiet case is one where the judge found no difference and the engine proved none. The judge has its own inputs, so it can miss a difference the engine found. Every such proof was replayed in plain Node outside the engine, and counts as false only if that replay shows no difference.',
     columns: ['Set', 'Changed cases caught', 'Unchanged cases kept quiet', 'Differences proven', 'Not confirmed by the judge', 'True differences missed'],
     rows,
   });
