@@ -101,7 +101,10 @@ export function MapView({ nodes, edges, selected, progress, filter, onSelect, su
       !reduced,
     );
     map.current = instance;
-    instance.start().catch(() => setFailed(true));
+    instance.start().catch((error: unknown) => {
+      console.error('The map could not start', error);
+      setFailed(true);
+    });
     const observer = new MutationObserver(() => instance.setTheme());
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     return () => {

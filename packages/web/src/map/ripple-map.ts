@@ -1,3 +1,5 @@
+// Pixi normally builds functions from strings, which the page's content security policy forbids.
+import 'pixi.js/unsafe-eval';
 import { Application, Container, Graphics, Sprite } from 'pixi.js';
 import type { Texture } from 'pixi.js';
 import type { Edge, Label, ReportNode } from '../lib/labels.ts';
