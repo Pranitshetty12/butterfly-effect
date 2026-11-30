@@ -162,6 +162,35 @@ function areasOf(route: string, outgoing: Map<string, Edge[]>, nodes: Map<string
   return found;
 }
 
+/** Only the parts that carry a proven difference: the change, what lies on the way, and the areas it ends in. */
+export function essentialNodes(report: Report): Set<string> {
+  const nodes = new Map(report.nodes.map((node) => [node.id, node]));
+  const keep = new Set(report.changes.filter((change) => !change.typeOnly).map((change) => change.id));
+  for (const node of report.nodes) {
+    if (node.label !== 'PROVEN' || node.layer === 'test') continue;
+    keep.add(node.id);
+    for (const index of node.path) keep.add(report.edges[index]!.from).add(report.edges[index]!.to);
+  }
+  const outgoing = new Map<string, Edge[]>();
+  for (const edge of report.edges) outgoing.set(edge.from, [...(outgoing.get(edge.from) ?? []), edge]);
+  for (const proof of report.proofs) {
+    if (proof.label !== 'PROVEN' || proof.kind !== 'route') continue;
+    const parent = new Map<string, string | null>([[proof.target, null]]);
+    const queue = [proof.target];
+    while (queue.length > 0) {
+      const id = queue.shift()!;
+      for (const edge of outgoing.get(id) ?? []) {
+        const node = nodes.get(edge.to);
+        if (!node || parent.has(edge.to) || !UPWARD.has(edge.kind) || (node.layer !== 'ui' && node.layer !== 'feature')) continue;
+        parent.set(edge.to, id);
+        if (node.kind !== 'feature') queue.push(edge.to);
+        else for (let at: string | null = edge.to; at; at = parent.get(at) ?? null) keep.add(at);
+      }
+    }
+  }
+  return keep;
+}
+
 function subject(report: Report): string {
   const running = report.changes.filter((change) => !change.typeOnly);
   const literal = running.length === 1 && running[0]!.literals.length === 1 ? running[0]!.literals[0]! : null;
