@@ -20,7 +20,7 @@ describe('recorded reports read plainly', () => {
   });
   test('a change no screen showed', () => {
     const found = recorded('discount-boundary');
-    expect(found.verdict).toBe('4 rules now answer differently, but no screen showed it.');
+    expect(found.verdict).toBe('4 functions now answer differently, but no screen showed it.');
     expect(found.areas.some((area) => area.status === 'changed')).toBe(false);
   });
   test('a new order of the same items', () => {

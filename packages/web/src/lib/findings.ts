@@ -68,6 +68,7 @@ export function fieldName(path: string): string {
 function show(value: unknown): string {
   if (value === undefined) return 'missing';
   if (value === null) return 'nothing';
+  if (value === '') return '(empty)';
   return clip(typeof value === 'string' ? value : JSON.stringify(value), 44);
 }
 
@@ -167,7 +168,7 @@ function subject(report: Report): string {
   if (literal) {
     if (/^[\d._]+$/.test(literal.before)) return 'One number';
     if (/^[<>=!&|+*/%-]+$/.test(literal.before)) return 'One comparison';
-    return 'One word';
+    return 'One value';
   }
   return running.length === 1 ? 'One function' : `${running.length} edits`;
 }
@@ -244,13 +245,13 @@ export function findingsOf(report: Report): Findings {
     detail = 'Only formatting, comments or types differ, and those are ignored.';
   } else if (proven.length > 0) {
     tone = 'changed';
-    const parts = [routes > 0 ? count(routes, 'request') : '', rules.length > 0 ? count(rules.length, 'rule') : ''].filter(Boolean).join(' and ');
+    const parts = [routes > 0 ? count(routes, 'request') : '', rules.length > 0 ? count(rules.length, 'function') : ''].filter(Boolean).join(' and ');
     const answers = routes + rules.length === 1 ? 'answers' : 'answer';
     if (routes > 0) {
       verdict = changedAreas > 0 ? `${subject(report)} changed, and ${changedAreas} of ${real.length} product areas ${changedAreas === 1 ? 'shows' : 'show'} it.` : `${count(routes, 'request')} now ${routes === 1 ? 'answers' : 'answer'} differently.`;
       detail = `${parts} ${answers} differently${failing > 0 ? `, and ${count(failing, 'request')} now ${failing === 1 ? 'fails' : 'fail'}` : ''}. Every difference came back in 5 of 5 repeats.`;
     } else {
-      verdict = `${count(rules.length, 'rule')} now ${rules.length === 1 ? 'answers' : 'answer'} differently${real.length > 0 ? ', but no screen showed it' : ''}.`;
+      verdict = `${count(rules.length, 'function')} now ${rules.length === 1 ? 'answers' : 'answer'} differently${real.length > 0 ? ', but no screen showed it' : ''}.`;
       detail = real.length > 0 ? 'The difference is real for direct inputs. No request that was tried hit it, so it can still reach a screen.' : 'Every difference came back in 5 of 5 repeats.';
     }
   } else if (report.sandbox.status !== 'used') {
