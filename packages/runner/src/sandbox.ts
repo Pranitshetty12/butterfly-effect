@@ -202,7 +202,7 @@ REVOKE ALL ON DATABASE tpl_${side} FROM PUBLIC;`);
 
   /** Fresh copies of a side's template. Every scenario gets its own. */
   async createDatabases(side: Side, names: readonly string[]): Promise<void> {
-    await this.#admin(names.map((name) => `CREATE DATABASE ${name} TEMPLATE tpl_${side} OWNER app_${side} STRATEGY FILE_COPY;\nREVOKE ALL ON DATABASE ${name} FROM PUBLIC;`).join('\n'));
+    await this.#admin(names.map((name) => `CREATE DATABASE ${name} TEMPLATE tpl_${side} OWNER app_${side};\nREVOKE ALL ON DATABASE ${name} FROM PUBLIC;`).join('\n'));
   }
 
   /** The full contents of each database, then the databases are dropped. */
