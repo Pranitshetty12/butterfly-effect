@@ -48,6 +48,7 @@ test('every control on the impact page is reachable by keyboard with a visible f
     await page.keyboard.press('Tab');
     const info = await page.evaluate(() => {
       const element = document.activeElement as HTMLElement;
+      if (element === document.body) return { name: '', outline: '' };
       return { name: element.getAttribute('aria-label') ?? element.textContent ?? '', outline: getComputedStyle(element).outlineStyle };
     });
     seen.add(info.name.trim());
