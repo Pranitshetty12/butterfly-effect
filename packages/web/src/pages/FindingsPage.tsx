@@ -15,14 +15,15 @@ export function FindingsPage() {
   const proof = report.proofs.find((item) => item.id === best?.proof);
   return (
     <div className="min-h-0 flex-1 overflow-auto">
-      <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-10 px-4 py-8 sm:px-8">
-        <header className="max-w-[52rem]">
-          <p className="flex items-center gap-2 text-quiet">
-            <Mark label={found.tone === 'changed' ? 'PROVEN' : found.tone === 'unclear' ? 'UNKNOWN' : 'POSSIBLE'} />
-            {found.tone === 'changed' ? 'Behavior changed' : found.tone === 'unclear' ? 'Not settled' : 'No difference found'}
-          </p>
-          <h2 className="mt-1 text-[clamp(1.8rem,3.4vw,2.75rem)]">{found.verdict}</h2>
-          <p className="mt-3 text-lg text-quiet">{found.detail}</p>
+      <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-7 px-4 py-6 sm:px-8">
+        <header className="flex gap-4">
+          <span className="mt-1.5 shrink-0">
+            <Mark label={found.tone === 'changed' ? 'PROVEN' : found.tone === 'unclear' ? 'UNKNOWN' : 'POSSIBLE'} size={30} />
+          </span>
+          <div className="max-w-[60rem]">
+            <h2 className="text-[clamp(1.7rem,2.8vw,2.4rem)]">{found.verdict}</h2>
+            <p className="mt-1.5 text-lg text-quiet">{found.detail}</p>
+          </div>
         </header>
         <Flow found={found} report={summary.id} beat={summary.id} />
         <div className="flex flex-wrap items-start gap-x-12 gap-y-5 border-t border-contour pt-6">
