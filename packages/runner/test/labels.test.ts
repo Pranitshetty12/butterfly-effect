@@ -4,7 +4,7 @@ import { controlOf, decideLabel, reproduce } from '../src/functions.ts';
 import type { Channels } from '../src/functions.ts';
 import { rankTests } from '../src/report.ts';
 import type { Control, Proof, Report, ReportNode, Reproduction, Scenario } from '../src/report.ts';
-import { ScenarioRunner, cutAfter, differenceOf, proveScenarios } from '../src/scenarios.ts';
+import { ScenarioRunner, blame, cutAfter, differenceOf, proveScenarios } from '../src/scenarios.ts';
 import type { Sandbox } from '../src/sandbox.ts';
 
 const yes: Control = { runs: 2, agreed: true, detail: null };
@@ -93,6 +93,14 @@ describe('scenario comparison', () => {
     expect(differenceOf(seen(1), seen(2))?.steps).toEqual([0]);
     expect(differenceOf(seen(1, { T: [{ id: 1, v: 1 }] }), seen(1, { T: [{ id: 1, v: 2 }] }))?.database).toHaveLength(1);
     expect(differenceOf(seen(1), { ...seen(1), ok: false, error: 'boom' })).not.toBeNull();
+  });
+  test('blame goes to differing answers and to the first request that stored something different', () => {
+    const routes = [{ id: 'A', method: 'POST', path: '/a' }, { id: 'B', method: 'POST', path: '/b' }, { id: 'C', method: 'GET', path: '/c' }];
+    const scenario: Scenario = { name: '', origin: 'recorded', clock: '', steps: [{ method: 'POST', url: '/a' }, { method: 'POST', url: '/b' }, { method: 'GET', url: '/c' }] };
+    const row = { table: 'T', kind: 'changed' as const, key: '', before: null, after: null, columns: [] };
+    expect(blame(routes, scenario, { steps: [2], database: [row] }, 0)).toEqual(['C', 'A']);
+    expect(blame(routes, scenario, { steps: [], database: [row] })).toEqual(['B']);
+    expect(blame(routes, scenario, { steps: [], database: [] })).toEqual([]);
   });
   test('steps after the difference are cut', () => {
     const scenario: Scenario = { name: '', origin: 'recorded', clock: '', steps: [1, 2, 3].map((n) => ({ method: 'GET', url: `/${n}` })) };

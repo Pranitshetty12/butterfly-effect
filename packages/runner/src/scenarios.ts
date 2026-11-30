@@ -97,14 +97,20 @@ function controlsOf(a: readonly Observation[], b: readonly Observation[]): Contr
   return { runs: 2, agreed: true, detail: null };
 }
 
-/** Which route a difference belongs to. */
-function blame(routes: readonly RouteInfo[], scenario: Scenario, difference: Difference): string[] {
+/**
+ * Which routes a difference belongs to: every request whose answer differs, and
+ * the request that first made the stored data differ.
+ */
+export function blame(routes: readonly RouteInfo[], scenario: Scenario, difference: Difference, writer: number | null = null): string[] {
   const ids = new Set<string>();
   for (const step of difference.steps) {
     const route = scenario.steps[step] && routeOf(routes, scenario.steps[step]);
     if (route) ids.add(route.id);
   }
-  if (ids.size === 0 && difference.database.length > 0) {
+  if (writer !== null) {
+    const route = scenario.steps[writer] && routeOf(routes, scenario.steps[writer]);
+    if (route) ids.add(route.id);
+  } else if (ids.size === 0 && difference.database.length > 0) {
     for (let i = scenario.steps.length - 1; i >= 0; i--) {
       const step = scenario.steps[i]!;
       const route = step.method === 'GET' ? null : routeOf(routes, step);
@@ -146,11 +152,44 @@ export function shrinkCandidates(scenario: Scenario): Scenario[] {
   return out;
 }
 
+const MAX_TRACED = 6;
+
+/**
+ * Finds the request that first made the stored data differ, by running every
+ * prefix of the scenario. Only a few scenarios are traced: the shortest ones.
+ */
+async function traceWriters(runner: ScenarioRunner, found: readonly { i: number; scenario: Scenario; difference: Difference }[]): Promise<Map<number, number>> {
+  const writers = new Map<number, number>();
+  const traced = found
+    .filter((item) => item.difference.database.length > 0)
+    .sort((a, b) => a.scenario.steps.length - b.scenario.steps.length)
+    .slice(0, MAX_TRACED);
+  const jobs = traced.flatMap(({ i, scenario }) =>
+    scenario.steps.flatMap((step, at) => (step.method === 'GET' ? [] : [{ i, at, scenario: { ...scenario, steps: scenario.steps.slice(0, at + 1) } }])),
+  );
+  if (jobs.length === 0) return writers;
+  const list = jobs.map((job) => job.scenario);
+  const [olds, news] = await Promise.all([runner.run('old', list), runner.run('new', list)]);
+  jobs.forEach((job, j) => {
+    if (!writers.has(job.i) && compareDumps(olds[j]!.database, news[j]!.database).length > 0) writers.set(job.i, job.at);
+  });
+  return writers;
+}
+
 interface Shrinking {
   target: string;
   scenario: Scenario;
   tried: number;
   done: boolean;
+  /** The route was blamed for what it stored, not for what it answered. */
+  stores: boolean;
+}
+
+/** Whether a smaller scenario still shows the difference that the target was blamed for. */
+function keeps(routes: readonly RouteInfo[], scenario: Scenario, difference: Difference, item: Shrinking): boolean {
+  if (!item.stores) return blame(routes, scenario, { ...difference, database: [] }).includes(item.target);
+  const last = scenario.steps.at(-1);
+  return difference.database.length > 0 && last !== undefined && routeOf(routes, last)?.id === item.target;
 }
 
 /** Shrinks every route's scenario together, so one pair of processes serves a whole round. */
@@ -171,7 +210,7 @@ async function shrinkAll(runner: ScenarioRunner, routes: readonly RouteInfo[], i
       const next = jobs.findIndex((job, i) => {
         if (job.item !== item) return false;
         const difference = differenceOf(olds[i]!, news[i]!);
-        return difference !== null && blame(routes, job.scenario, difference).includes(item.target);
+        return difference !== null && keeps(routes, job.scenario, difference, item);
       });
       if (next < 0) item.done = true;
       else item.scenario = jobs[next]!.scenario;
@@ -235,6 +274,13 @@ export async function proveScenarios(
     });
   });
 
+  const found = scenarios.flatMap((scenario, i) => {
+    const difference = differenceOf(oldA[i]!, newA[i]!);
+    return difference ? [{ i, scenario, difference }] : [];
+  });
+  if (found.length > 0) onProgress('Finding which request first stored something different');
+  const writers = await traceWriters(runner, found);
+
   const proofs: Proof[] = [];
   const pending: { base: Proof; controls: NonNullable<Proof['controls']>; original: Scenario; work: Shrinking }[] = [];
   for (const route of routes) {
@@ -252,16 +298,20 @@ export async function proveScenarios(
     const controls = { old: controlsOf(pick(oldA), pick(oldB)), new: controlsOf(pick(newA), pick(newB)) };
     const differing = using
       .map((i) => ({ i, difference: differenceOf(oldA[i]!, newA[i]!) }))
-      .filter((item) => item.difference && blame(routes, scenarios[item.i]!, item.difference).includes(route.id))
+      .filter((item) => item.difference && blame(routes, scenarios[item.i]!, item.difference, writers.get(item.i) ?? null).includes(route.id))
       .sort((a, b) => scenarios[a.i]!.steps.length - scenarios[b.i]!.steps.length);
     if (differing.length === 0 || !controls.old.agreed || !controls.new.agreed) {
       proofs.push({ ...base, ...decideLabel(controls, false, null), controls });
       continue;
     }
     const cut = differing
-      .map((item) => ({ original: scenarios[item.i]!, scenario: cutAfter(scenarios[item.i]!, item.difference!.steps.find((step) => routeOf(routes, scenarios[item.i]!.steps[step]!)?.id === route.id)) }))
-      .sort((a, b) => a.scenario.steps.length - b.scenario.steps.length)[0]!;
-    pending.push({ base, controls, original: cut.original, work: { target: route.id, scenario: cut.scenario, tried: 0, done: false } });
+      .map((item) => {
+        const original = scenarios[item.i]!;
+        const answered = item.difference!.steps.find((step) => routeOf(routes, original.steps[step]!)?.id === route.id);
+        return { original, stores: answered === undefined, scenario: cutAfter(original, answered ?? writers.get(item.i)) };
+      })
+      .sort((a, b) => Number(a.stores) - Number(b.stores) || a.scenario.steps.length - b.scenario.steps.length)[0]!;
+    pending.push({ base, controls, original: cut.original, work: { target: route.id, scenario: cut.scenario, tried: 0, done: false, stores: cut.stores } });
   }
   if (pending.length > 0) {
     onProgress(`Shrinking differences on ${pending.length} routes`);
