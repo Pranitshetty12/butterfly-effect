@@ -21,6 +21,14 @@ export interface AnalyzeRequest {
   onProgress?: (stage: string, detail: string) => void;
 }
 
+/** Generating the client needs no native engine, so the download it would try is pointed at a no-op. */
+const PRISMA_ENV = {
+  DATABASE_URL: 'postgresql://localhost/none',
+  CHECKPOINT_DISABLE: '1',
+  PRISMA_HIDE_UPDATE_MESSAGE: '1',
+  PRISMA_SCHEMA_ENGINE_BINARY: '/bin/true',
+};
+
 const MAX_FILE = 1_000_000;
 const MAX_TOTAL = 48_000_000;
 const MAX_FUNCTIONS = 48;
@@ -199,7 +207,7 @@ async function proveApi(
   if (!config.prisma) return 'No database is configured, so requests could not be replayed.';
   progress('Generating the database client');
   for (const side of ['old', 'new'] as const) {
-    const generated = await sandbox.exec(side, ['node', 'node_modules/prisma/build/index.js', 'generate'], { env: { DATABASE_URL: 'postgresql://localhost/none', CHECKPOINT_DISABLE: '1', PRISMA_HIDE_UPDATE_MESSAGE: '1' } });
+    const generated = await sandbox.exec(side, ['node', 'node_modules/prisma/build/index.js', 'generate'], { env: PRISMA_ENV });
     if (generated.code !== 0) {
       const detail = (generated.stderr || generated.stdout).replace(/\u001b\[[\d;]*m/g, '').trim().split('\n').slice(-4).join(' ');
       return `The database client could not be generated on the ${side} side: ${detail.slice(0, 500)}`;
