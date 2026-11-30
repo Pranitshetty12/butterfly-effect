@@ -72,8 +72,8 @@ function Pond({ data }: { data: Landing }) {
   const paper = invoice ?? last.invoice;
   return (
     <div>
-      <section className="grid min-h-[calc(100dvh-3.2rem)] grid-cols-1 lg:grid-cols-[minmax(24rem,5fr)_7fr]">
-        <div className="flex flex-col justify-center gap-5 px-4 py-6 sm:px-8 xl:px-12">
+      <section className="grid min-h-[calc(100dvh-3.2rem)] grid-cols-1 lg:grid-cols-[minmax(24rem,5fr)_7fr] lg:grid-rows-[1fr_auto_auto_1fr]">
+        <div className="flex flex-col justify-end gap-5 px-4 pb-4 pt-6 sm:px-8 lg:row-start-2 xl:px-12">
           <div>
             <h1 className="text-[clamp(2.3rem,3.9vw,3.5rem)] leading-[1.05]">Change one number. See what it really moves.</h1>
             <p className="mt-4 max-w-[34rem] text-lg text-quiet">
@@ -112,6 +112,8 @@ function Pond({ data }: { data: Landing }) {
               ))}
             </div>
           </div>
+        </div>
+        <div className="flex flex-col gap-5 px-4 pb-6 sm:px-8 lg:col-start-1 lg:row-start-3 xl:px-12">
           <div className="max-w-[34rem]" aria-live="polite">
             {!moved ? (
               <p>At 0.5 the water is still. Nothing has changed, so nothing is claimed.</p>
@@ -170,7 +172,7 @@ function Pond({ data }: { data: Landing }) {
             <Link to="/r/currency-rounding/proof">Read the proof</Link>
           </p>
         </div>
-        <div className="relative min-h-[26rem] border-t border-contour lg:border-l lg:border-t-0">
+        <div className="relative row-start-2 min-h-[24rem] border-y border-contour lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:border-y-0 lg:border-l">
           <MapView
             nodes={nodes}
             edges={data.edges}
