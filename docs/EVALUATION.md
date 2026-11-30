@@ -43,3 +43,6 @@ Measured on the author's laptop (GTX 1650, 120 Hz screen, Chrome). Zooming conti
 - Any repository with Fastify, Prisma and React other than the demo shop.
 - Very large repositories.
 - Agreement between several people on what counts as a behavior change.
+
+### One open-source finding in full
+Commit [`622209a`](https://github.com/fb55/entities/commit/622209a) of `fb55/entities`, titled "use faster numeric encoding and shorter entity names", was proven to change `encodeHTML("-")` from `&#x2d;` to `&#45;`. Commit `1d737a2`, "preserve compatibility for the next release", was proven to change it back. The engine found both without any configuration or knowledge of the project.
