@@ -1,6 +1,6 @@
 # Butterfly Effect
 
-![Dragging a rounding constant from 0.5 to 0.49 sends lines out to six of the seven parts of a shop, each showing a total that moves from 10.31 to 10.30, while the tax on an invoice moves from $0.36 to $0.35.](docs/images/hero.gif)
+![The map of a shop. Everything is switched on, and the few proven parts spread into all 250. A coral ring then travels out from one changed constant and lights each part it reaches. One route is traced back to the change, the view zooms in until file names and code appear, and zooms out again.](docs/images/map.webp)
 
 Change one line of code and watch its effects ripple through functions, APIs, database tables and product features. Then **prove which behavior really changed** by running the old and new versions side by side and showing the exact input that differs.
 
@@ -15,6 +15,10 @@ pnpm butterfly analyze main my-branch --repo path/to/project --html report.html
 ```
 
 ## What you get
+
+Every report opens on one sentence and one picture. The map above is there when you want to explore.
+
+![Dragging a rounding constant from 0.5 to 0.49 sends lines out to six of the seven parts of a shop, each showing a total that moves from 10.31 to 10.30, while the tax on an invoice moves from $0.36 to $0.35.](docs/images/hero.gif)
 
 For the change `ROUNDING_POINT = 0.5` → `0.49` in the demo shop:
 
