@@ -37,7 +37,8 @@ export class Store {
   }
 
   save(id: string, report: Report, about: { title: string; story: string; origin: 'recorded' | 'live' }): ReportSummary {
-    const change = report.changes.find((item) => !item.typeOnly) ?? report.changes[0];
+    const running = report.changes.filter((item) => !item.typeOnly);
+    const change = running[0] ?? report.changes[0];
     const literal = change?.literals[0];
     const summary: ReportSummary = {
       id,
@@ -50,7 +51,7 @@ export class Store {
       origin: about.origin,
       counts: countLabels(report),
       changes: report.changes.length,
-      headline: change ? (literal ? `${change.name}: ${literal.before} became ${literal.after}` : `${change.name} ${change.kind}`) : 'No semantic change',
+      headline: running.length > 1 ? `${running.length} changes: ${running.slice(0, 4).map((item) => item.name).join(', ')}` : change ? (literal ? `${change.name}: ${literal.before} became ${literal.after}` : `${change.name} ${change.kind}`) : 'No semantic change',
     };
     this.#db
       .prepare('INSERT INTO reports (id, summary, report, created_at) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET summary = excluded.summary, report = excluded.report, created_at = excluded.created_at')

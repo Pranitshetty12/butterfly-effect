@@ -53,8 +53,14 @@ function draw(label: Label, palette: Palette): Graphics {
 
 const ALL: Label[] = ['PROVEN', 'POSSIBLE', 'UNSTABLE', 'UNKNOWN', 'NO KNOWN PATH'];
 
-export function makeTextures(renderer: Renderer, palette: Palette): Record<Label, Texture> {
-  const out = {} as Record<Label, Texture>;
+export function makeTextures(renderer: Renderer, palette: Palette): Record<Label | 'drop', Texture> {
+  const out = {} as Record<Label | 'drop', Texture>;
+  // The change itself: the one drop that everything else answers to.
+  const drop = new Graphics();
+  drop.circle(0, 0, 11).stroke({ color: palette.fg, width: 1.4, alpha: 0.6 });
+  drop.circle(0, 0, 6.5).fill({ color: palette.fg });
+  out.drop = renderer.generateTexture({ target: drop, resolution: 4, antialias: true });
+  drop.destroy();
   for (const label of ALL) {
     const g = draw(label, palette);
     out[label] = renderer.generateTexture({ target: g, resolution: 4, antialias: true });

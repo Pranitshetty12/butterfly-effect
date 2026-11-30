@@ -43,7 +43,7 @@ export function OverviewPanel({ onSelect }: { onSelect: (id: string) => void }) 
           <p className="mt-2">
             {report.suite.newlyFailed.length === 0
               ? `The project’s own ${plural(report.suite.total, 'test')} pass on both versions. None of them notice this change.`
-              : `${plural(report.suite.newlyFailed.length, 'existing test fails', 'existing tests fail')} on the new version.`}
+              : `${report.suite.newlyFailed.length === 1 ? 'Only one' : report.suite.newlyFailed.length} of the project’s own ${plural(report.suite.total, 'test')} ${report.suite.newlyFailed.length === 1 ? 'notices' : 'notice'} this change.`}
           </p>
         )}
       </section>

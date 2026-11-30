@@ -4,9 +4,11 @@ import { NodePanel, OverviewPanel } from './ImpactPanels.tsx';
 import { useReport } from './report-context.tsx';
 import { Mark } from '../components/Mark.tsx';
 import { useCommands } from '../components/Palette.tsx';
-import { useMedia, useRipple } from '../lib/hooks.ts';
+import { useMedia } from '../lib/hooks.ts';
 import { LABELS, LABEL_ORDER, RINGS, where } from '../lib/labels.ts';
 import type { Label, Layer } from '../lib/labels.ts';
+import { usePlaying, useProgress, useRipple } from '../lib/ripple.ts';
+import type { Ripple } from '../lib/ripple.ts';
 import { ListView } from '../map/ListView.tsx';
 import { MapView } from '../map/MapView.tsx';
 import type { MapHandle } from '../map/MapView.tsx';
@@ -22,7 +24,10 @@ export function ImpactPage() {
   const [hidden, setHidden] = useState<Set<Label>>(new Set());
   const [filters, setFilters] = useState(false);
   const ripple = useRipple(2800, summary.id);
-  const selected = params.get('node');
+  // Kept here as well as in the address, so quick key presses never act on an old selection.
+  const [selected, setSelected] = useState(params.get('node'));
+  const address = params.get('node');
+  useEffect(() => setSelected(address), [address]);
   const view = params.get('view') === 'list' ? 'list' : 'map';
 
   const update = useCallback(
@@ -38,7 +43,13 @@ export function ImpactPage() {
       ),
     [setParams],
   );
-  const select = useCallback((id: string | null) => update('node', id), [update]);
+  const select = useCallback(
+    (id: string | null) => {
+      setSelected(id);
+      update('node', id);
+    },
+    [update],
+  );
 
   const changed = useMemo(() => new Set(report.changes.map((change) => change.id)), [report]);
   const nodes = useMemo<MapNode[]>(
@@ -81,14 +92,16 @@ export function ImpactPage() {
           </button>
           {view === 'map' && (
             <div className="ml-auto flex" role="group" aria-label="Zoom">
-              <button className="btn px-2.5 py-0.5" onClick={() => map.current?.zoom(1 / 1.4)} aria-label="Zoom out">
-                −
+              <button className="btn px-2.5 py-0.5" onClick={() => map.current?.zoom(1 / 1.4)}>
+                <span aria-hidden="true">−</span>
+                <span className="sr-only">Zoom out</span>
               </button>
               <button className="btn -ml-px px-2.5 py-0.5" onClick={() => map.current?.fit()}>
                 Fit
               </button>
-              <button className="btn -ml-px px-2.5 py-0.5" onClick={() => map.current?.zoom(1.4)} aria-label="Zoom in">
-                +
+              <button className="btn -ml-px px-2.5 py-0.5" onClick={() => map.current?.zoom(1.4)}>
+                <span aria-hidden="true">+</span>
+                <span className="sr-only">Zoom in</span>
               </button>
             </div>
           )}
@@ -118,7 +131,7 @@ export function ImpactPage() {
         {view === 'map' ? (
           <>
             <div className="relative h-[62dvh] min-h-80 lg:h-auto lg:min-h-0 lg:flex-1">
-              <MapView ref={map} nodes={nodes} edges={report.edges} selected={selected} progress={ripple.progress} filter={filter} onSelect={select} minimap={!small} summary={`${summary.headline}. ${total}.`} />
+              <MapView ref={map} nodes={nodes} edges={report.edges} selected={selected} ripple={ripple} filter={filter} onSelect={select} minimap={!small} summary={`${summary.headline}. ${total}.`} />
               <Legend />
             </div>
             <Timeline ripple={ripple} />
@@ -195,11 +208,13 @@ function Legend() {
   );
 }
 
-function Timeline({ ripple }: { ripple: ReturnType<typeof useRipple> }) {
+function Timeline({ ripple }: { ripple: Ripple }) {
+  const progress = useProgress(ripple);
+  const playing = usePlaying(ripple);
   return (
     <div className="flex items-center gap-4 border-t border-contour px-4 py-2 text-sm sm:px-6">
-      <button className="btn min-w-20 px-2.5 py-0.5" onClick={ripple.playing ? ripple.pause : ripple.play}>
-        {ripple.playing ? 'Pause' : ripple.progress >= 1 ? 'Replay' : 'Play'}
+      <button className="btn min-w-20 px-2.5 py-0.5" onClick={() => (playing ? ripple.pause() : ripple.play())}>
+        {playing ? 'Pause' : progress >= 1 ? 'Replay' : 'Play'}
       </button>
       <label className="flex flex-1 items-center gap-3">
         <span className="flows text-base">Drop</span>
@@ -208,11 +223,11 @@ function Timeline({ ripple }: { ripple: ReturnType<typeof useRipple> }) {
           min="0"
           max="1"
           step="0.005"
-          value={ripple.progress}
+          value={progress}
           onChange={(event) => ripple.seek(Number(event.target.value))}
           className="h-6 flex-1 accent-fg"
           aria-label="How far the ripple has travelled"
-          aria-valuetext={`${Math.round(ripple.progress * 100)} percent`}
+          aria-valuetext={`${Math.round(progress * 100)} percent`}
         />
         <span className="flows text-base">Shore</span>
       </label>

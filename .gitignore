@@ -4,6 +4,7 @@ dist/
 *.tsbuildinfo
 coverage/
 test-results/
+packages/web/screens/
 playwright-report/
 .env
 .env.*
@@ -11,3 +12,4 @@ playwright-report/
 *.sqlite-*
 .DS_Store
 demo-shop/src/generated/
+.claude/

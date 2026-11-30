@@ -62,3 +62,21 @@ jobs:
       - name: Nothing is left running
         if: always()
         run: test -z "$(docker ps -aq --filter label=butterfly.run)"
+  interface:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @butterfly/web build
+      - run: pnpm --filter @butterfly/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @butterfly/web exec playwright test
+      - if: always()
+        run: pnpm --filter @butterfly/web exec playwright test screens
+        env: { SCREENS: '1' }
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: screens, path: packages/web/screens, if-no-files-found: ignore, retention-days: 5 }

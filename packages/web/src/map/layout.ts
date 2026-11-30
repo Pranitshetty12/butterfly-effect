@@ -31,10 +31,13 @@ export interface Layout {
 }
 
 const ORDER: Layer[] = ['code', 'service', 'data', 'api', 'ui', 'feature', 'test'];
-const SPACING = 26;
+const SPACING = 28;
 const ROW = 22;
 const GAP = 46;
 const CENTER = 62;
+/** Arc kept free at the top of every ring for its name, in chart units. */
+const NAME_ARC = 96;
+const TOP = -Math.PI / 2;
 
 /** A steady pseudo-random angle, so an unconnected node always lands in the same place. */
 function hashAngle(id: string): number {
@@ -120,9 +123,13 @@ export function layoutRings(nodes: readonly LayoutNode[], edges: readonly Layout
     // Whole rows only, so the first and last node never meet at the seam.
     const slots = Math.ceil(sorted.length / rows) * rows;
     const start = angles.get(sorted[0]!)!;
+    const gap = NAME_ARC / (inner + (rows - 1) * ROW);
     sorted.forEach((id, i) => {
       const r = inner + (i % rows) * ROW;
-      const angle = start + (i / slots) * Math.PI * 2;
+      const turn = (start + (i / slots) * Math.PI * 2 - TOP) % (Math.PI * 2);
+      const share = (turn < 0 ? turn + Math.PI * 2 : turn) / (Math.PI * 2);
+      const angle = TOP + gap / 2 + share * (Math.PI * 2 - gap);
+      angles.set(id, angle);
       places.set(id, { x: Math.cos(angle) * r, y: Math.sin(angle) * r, ring, angle });
     });
     const outer = inner + (rows - 1) * ROW;
