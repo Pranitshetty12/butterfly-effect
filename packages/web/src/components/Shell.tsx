@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { ErrorBoundary } from './ErrorBoundary.tsx';
 import { usePalette } from './Palette.tsx';
 
 export function toggleTheme(): void {
@@ -24,7 +25,8 @@ export function Logo() {
 
 export function Shell() {
   const palette = usePalette();
-  const wide = useLocation().pathname.startsWith('/r/');
+  const { pathname } = useLocation();
+  const wide = pathname.startsWith('/r/');
   const link = ({ isActive }: { isActive: boolean }): string => `py-1 text-fg no-underline hover:underline ${isActive ? 'border-b-2 border-fg' : ''}`;
   return (
     <div className={wide ? 'flex min-h-dvh flex-col lg:h-dvh' : 'flex min-h-dvh flex-col'}>
@@ -55,7 +57,9 @@ export function Shell() {
         </nav>
       </header>
       <main id="main" tabIndex={-1} className="flex min-h-0 flex-1 flex-col outline-none">
-        <Outlet />
+        <ErrorBoundary key={pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
     </div>
   );
