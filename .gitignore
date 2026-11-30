@@ -11,3 +11,4 @@ playwright-report/
 *.sqlite-*
 .DS_Store
 demo-shop/src/generated/
+.claude/
