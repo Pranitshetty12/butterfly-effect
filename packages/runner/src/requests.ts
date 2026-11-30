@@ -111,6 +111,15 @@ export function planScenarios(
   const out: Scenario[] = recorded.filter(touches);
   out.push(...out.map((scenario): Scenario => ({ ...scenario, name: `${scenario.name}, at night`, clock: NIGHT_CLOCK })));
   const all = templates(routes, recorded);
+  // Reading every affected list afterwards shows what a session left behind.
+  const observers = all
+    .filter((template) => impacted.has(template.route.id) && template.route.method === 'GET' && !template.route.path.includes(':'))
+    .map((template) => template.steps[0]!);
+  if (observers.length > 0) {
+    for (const scenario of recorded.filter((item) => item.steps.some((step) => step.method !== 'GET') && touches(item))) {
+      out.push({ ...scenario, name: `${scenario.name}, then read everything`, steps: [...scenario.steps, ...observers] });
+    }
+  }
   for (const template of all) {
     if (impacted.has(template.route.id) && template.route.method === 'GET' && !template.route.path.includes(':')) {
       out.push({ name: `GET ${template.route.path}`, origin: 'generated', clock: DAY_CLOCK, steps: [template.steps[0]!] });
