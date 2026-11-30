@@ -14,7 +14,7 @@ An **author-made benchmark**. The person who wrote the engine also wrote the sho
 - Labels are never read by the engine. They are only compared with the judge.
 
 ## The judge
-`packages/evaluation/oracle/probe.mjs` knows the shop by hand: dense grids of inputs for every exported domain function and 125 sessions against a real Postgres. It imports no engine code, runs in plain Node and must agree with itself before it is used. A target counts as truly changed when any recorded result differs between the two versions.
+`packages/evaluation/oracle/probe.mjs` knows the shop by hand: dense grids of inputs for every exported domain function and 149 sessions against a real Postgres. It imports no engine code, runs in plain Node and must agree with itself before it is used. A target counts as truly changed when any recorded result differs between the two versions.
 
 The judge is not complete either. When the engine proves something the judge did not see, `oracle/replay.mjs` runs the engine's own example outside the engine. A proof is false only if that replay shows no difference.
 
@@ -31,7 +31,7 @@ The judge is not complete either. When the engine proves something the judge did
 Both were labelled POSSIBLE with a path, not safe. Both need a value that only appears by combining a constant with stored data. The engine was not changed afterwards, because the set is meant to be run once.
 
 ## Test selection
-Across both sets 46 cases had a full run on both versions. 17 tests failed only on the new version, and all 17 had been selected. The upper end of the interval is still above 25%, so this is not a reason to skip a full run.
+Across both sets 46 cases had a full run on both versions. 17 tests failed only on the new version, and all 17 had been selected. Each set alone still allows a true miss rate above 25%, so this is not a reason to skip a full run.
 
 ## Open source
 The newest 12 commits touching source files of two permissively licensed projects, with every attempt counted. Neither uses Fastify or Prisma, so this covers functions only. `fb55/css-what` had two commits that could not be installed because their lockfile entry does not name the npm registry, which the sandbox refuses. `fb55/entities` had real differences proven, for example `encodeHTML("-")` in commit `622209a`. Whether a difference was intended is not something the tool decides, and no precision is claimed because there is no independent truth.

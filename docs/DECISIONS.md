@@ -43,3 +43,6 @@ Files were written in batches and committed as separate logical steps. Branches 
 
 ## D7. Opening questions skipped
 The request said not to ask, so defaults were chosen: private repo, Docker Desktop (already installed), noreply email.
+
+## D15. A misnamed recording was left in place
+The recorded session "a silver member spends exactly the minimum" spends 51.25, not the 50.00 minimum, so the discount boundary is proven for functions but not for a route. Fixing the recording after the engine was frozen would have changed the inputs of the evaluation, so it stays, and the result shows a real limit.
