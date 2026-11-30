@@ -1,3 +1,5 @@
+import type { TypeShape } from '@butterfly/analyzer';
+
 /** Works on encoded values, so it can be shared by every input type. */
 
 const isPlain = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value) && !('$' in value);
@@ -20,41 +22,86 @@ function simplerNumbers(value: number): number[] {
   return [...new Set(out)].filter((item) => Number.isFinite(item) && complexity(item) < complexity(value));
 }
 
-/** One-step simplifications of a value, biggest steps first. */
-export function simpler(value: unknown): unknown[] {
-  if (typeof value === 'number') return simplerNumbers(value);
-  if (typeof value === 'string') return value === '' ? [] : ['', value.slice(0, Math.floor(value.length / 2)), value.slice(1)];
-  if (Array.isArray(value)) {
-    const out: unknown[] = value.map((_, i) => value.filter((_, j) => j !== i));
-    value.forEach((item, i) => {
-      for (const next of simpler(item)) out.push(value.map((other, j) => (j === i ? next : other)));
-    });
-    return out;
+function fits(value: unknown, shape: TypeShape): boolean {
+  switch (shape.t) {
+    case 'number':
+      return typeof value === 'number';
+    case 'string':
+      return typeof value === 'string';
+    case 'boolean':
+      return typeof value === 'boolean';
+    case 'literal':
+      return value === shape.value;
+    case 'array':
+    case 'tuple':
+      return Array.isArray(value);
+    case 'object':
+    case 'record':
+      return isPlain(value);
+    case 'union':
+      return shape.of.some((item) => fits(value, item));
+    default:
+      return typeof value === 'object' && value !== null && '$' in value;
   }
-  if (isPlain(value)) {
-    return Object.entries(value).flatMap(([key, item]) => simpler(item).map((next) => ({ ...value, [key]: next })));
+}
+
+/** One-step simplifications that still have the declared type. */
+export function simpler(value: unknown, shape: TypeShape): unknown[] {
+  switch (shape.t) {
+    case 'number':
+      return typeof value === 'number' ? simplerNumbers(value) : [];
+    case 'string':
+      return typeof value === 'string' && value !== '' ? ['', value.slice(0, Math.floor(value.length / 2)), value.slice(1)].filter((item) => item.length < value.length) : [];
+    case 'union': {
+      const literals = shape.of.flatMap((item) => (item.t === 'literal' ? [item.value as unknown] : []));
+      const within = shape.of.find((item) => item.t !== 'literal' && fits(value, item));
+      return [...literals.filter((item) => complexity(item) < complexity(value)), ...(within ? simpler(value, within) : [])];
+    }
+    case 'array': {
+      if (!Array.isArray(value)) return [];
+      const out: unknown[] = value.map((_, i) => value.filter((_, j) => j !== i));
+      value.forEach((item, i) => {
+        for (const next of simpler(item, shape.of)) out.push(value.map((other, j) => (j === i ? next : other)));
+      });
+      return out;
+    }
+    case 'tuple':
+      return Array.isArray(value) ? value.flatMap((item, i) => simpler(item, shape.of[i]!).map((next) => value.map((other, j) => (j === i ? next : other)))) : [];
+    case 'record':
+      return isPlain(value)
+        ? Object.entries(value).flatMap(([key, item]) => [
+            Object.fromEntries(Object.entries(value).filter(([other]) => other !== key)),
+            ...simpler(item, shape.of).map((next) => ({ ...value, [key]: next })),
+          ])
+        : [];
+    case 'object':
+      return isPlain(value)
+        ? shape.props.flatMap((prop) => (prop.name in value ? simpler(value[prop.name], prop.shape).map((next) => ({ ...value, [prop.name]: next })) : []))
+        : [];
+    default:
+      return [];
   }
-  return [];
 }
 
 /** Keeps the argument list itself the same length. */
-export function simplerArguments(args: readonly unknown[]): unknown[][] {
-  return args.flatMap((item, i) => simpler(item).map((next) => args.map((other, j) => (j === i ? next : other))));
+export function simplerArguments(args: readonly unknown[], shapes: readonly TypeShape[]): unknown[][] {
+  return args.flatMap((item, i) => simpler(item, shapes[i]!).map((next) => args.map((other, j) => (j === i ? next : other))));
 }
 
 /** Greedily simplifies while the batch test keeps finding a difference. */
 export async function minimize(
   start: unknown[],
+  shapes: readonly TypeShape[],
   differs: (batch: unknown[][]) => Promise<boolean[]>,
-  budget = 600,
+  budget = 900,
 ): Promise<{ args: unknown[]; steps: number }> {
   let current = start;
   let steps = 0;
   let spent = 0;
   while (spent < budget) {
-    const candidates = simplerArguments(current)
+    const candidates = simplerArguments(current, shapes)
       .sort((a, b) => complexity(a) - complexity(b))
-      .slice(0, 60);
+      .slice(0, 80);
     if (candidates.length === 0) break;
     spent += candidates.length;
     const results = await differs(candidates);

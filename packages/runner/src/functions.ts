@@ -89,7 +89,7 @@ export async function proveFunction(channels: Channels, target: FunctionTarget, 
       return finish({ ...decideLabel(controls, false, null), inputsTried: samples.length, controls });
     }
     const first = differing[0]!;
-    const { args: smallest, steps } = await minimize(first, async (batch) => {
+    const { args: smallest, steps } = await minimize(first, target.params.map((param) => param.shape), async (batch) => {
       const [a, b] = await Promise.all([call(channels.old, target, batch), call(channels.new, target, batch)]);
       return batch.map((_, i) => !same(a[i], b[i]));
     });
