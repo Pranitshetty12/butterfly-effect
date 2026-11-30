@@ -23,15 +23,14 @@ outputs:
 runs:
   using: composite
   steps:
-    - uses: pnpm/action-setup@v6
-      with:
-        package_json_file: ${{ github.action_path }}/package.json
     - uses: actions/setup-node@v7
       with:
         node-version: 24
     - shell: bash
       working-directory: ${{ github.action_path }}
-      run: pnpm install --frozen-lockfile --filter @butterfly/cli...
+      run: |
+        npm install --global --no-audit --no-fund "$(node -p "require('./package.json').packageManager")"
+        pnpm install --frozen-lockfile --filter @butterfly/cli...
     - id: run
       shell: bash
       # Inputs travel as environment variables, never inside the script text.
