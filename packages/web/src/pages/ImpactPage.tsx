@@ -215,7 +215,7 @@ function NodeSearch({ onPick }: { onPick: (id: string) => void }) {
 
 function Legend() {
   return (
-    <ul className="pointer-events-none absolute right-3 top-3 hidden flex-col gap-0.5 text-sm text-quiet sm:flex" aria-label="Legend">
+    <ul className="pointer-events-none absolute right-0 top-0 hidden flex-col gap-0.5 bg-basin py-2 pl-3 pr-3 text-sm text-quiet sm:flex" aria-label="Legend">
       {LABEL_ORDER.map((label) => (
         <li key={label} className="flex items-center justify-end gap-2">
           {LABELS[label].text} <Mark label={label} />
