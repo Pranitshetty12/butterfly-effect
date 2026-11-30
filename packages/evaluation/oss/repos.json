@@ -1,0 +1,4 @@
+[
+  { "name": "fb55/css-what", "license": "BSD-2-Clause", "url": "https://github.com/fb55/css-what.git", "commits": 12, "why": "TypeScript, npm lockfile, Vitest era, exported functions over strings" },
+  { "name": "fb55/entities", "license": "BSD-2-Clause", "url": "https://github.com/fb55/entities.git", "commits": 12, "why": "TypeScript, npm lockfile, exported functions over strings" }
+]
