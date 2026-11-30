@@ -50,7 +50,7 @@ export class RippleMap {
   readonly #host: HTMLElement;
   readonly #events: MapEvents;
   #palette: Palette;
-  #textures: Record<Label, Texture> | null = null;
+  #textures: Record<Label | 'drop', Texture> | null = null;
   #nodes: MapNode[] = [];
   #edgeList: MapEdge[] = [];
   #allEdges: readonly MapEdge[] = [];
@@ -183,12 +183,14 @@ export class RippleMap {
   }
 
   get size(): { width: number; height: number } {
-    return { width: this.#app.screen?.width ?? this.#host.clientWidth, height: this.#app.screen?.height ?? this.#host.clientHeight };
+    return this.#ready ? { width: this.#app.screen.width, height: this.#app.screen.height } : { width: this.#host.clientWidth, height: this.#host.clientHeight };
   }
 
   fit(now = false): void {
     const { width, height } = this.size;
-    const scale = Math.max(MIN_SCALE, Math.min(width, height) / (2 * this.#layout.radius + 30));
+    // Names hang off the sides of the chart, so wide maps keep room for them.
+    const side = width > 900 ? 150 : width > 560 ? 90 : 10;
+    const scale = Math.max(MIN_SCALE, Math.min(width - side * 2, height - 24) / (2 * this.#layout.radius));
     this.#target = { x: 0, y: 0, scale };
     if (now || !this.#animate) this.#camera = { ...this.#target };
     this.#fitted = width > 0 && height > 0;
@@ -274,7 +276,7 @@ export class RippleMap {
     for (const sprite of this.#marks.removeChildren()) sprite.destroy();
     this.#sprites = this.#nodes.map((node) => {
       const place = this.#layout.places.get(node.id)!;
-      const sprite = new Sprite(this.#textures![node.label]);
+      const sprite = new Sprite(this.#textures![node.changed && node.label !== 'PROVEN' ? 'drop' : node.label]);
       sprite.anchor.set(0.5);
       sprite.position.set(place.x, place.y);
       this.#marks.addChild(sprite);
@@ -293,8 +295,8 @@ export class RippleMap {
     const { rings, radius } = this.#layout;
     const { contour } = this.#palette;
     for (const ring of rings) {
-      g.circle(0, 0, ring.outer + 18).stroke({ color: contour, width: 1, alpha: 0.55, pixelLine: true });
-      for (let r = ring.inner; r < ring.outer; r += 22) g.circle(0, 0, r).stroke({ color: contour, width: 1, alpha: 0.16, pixelLine: true });
+      g.circle(0, 0, ring.outer + 18).stroke({ color: contour, width: 1, alpha: 0.8, pixelLine: true });
+      for (let r = ring.inner; r < ring.outer; r += 22) g.circle(0, 0, r).stroke({ color: contour, width: 1, alpha: 0.25, pixelLine: true });
     }
     g.circle(0, 0, radius).stroke({ color: contour, width: 1, alpha: 0.28, pixelLine: true });
   }
@@ -311,6 +313,13 @@ export class RippleMap {
     const { contour, coral } = this.#palette;
     const many = this.#edgeList.length > 3000;
     const proven = new Set<MapEdge>();
+    for (const node of this.#nodes) {
+      if (node.label !== 'PROVEN') continue;
+      for (const index of node.path) {
+        const edge = this.#allEdges[index];
+        if (edge && this.#index.has(edge.from) && this.#index.has(edge.to)) proven.add(edge);
+      }
+    }
     const dim: MapEdge[] = [];
     for (const edge of this.#edgeList) {
       const a = this.#index.get(edge.from)!;
@@ -319,8 +328,7 @@ export class RippleMap {
       const from = this.#nodes[a]!;
       const to = this.#nodes[b]!;
       if (from.label === 'NO KNOWN PATH' || to.label === 'NO KNOWN PATH') continue;
-      if ((from.label === 'PROVEN' || from.changed) && to.label === 'PROVEN') proven.add(edge);
-      else dim.push(edge);
+      if (!proven.has(edge)) dim.push(edge);
     }
     const draw = (edge: MapEdge): void => {
       const a = this.#layout.places.get(edge.from)!;
@@ -335,7 +343,7 @@ export class RippleMap {
     }
     if (proven.size > 0) {
       for (const edge of proven) draw(edge);
-      g.stroke({ color: coral, width: 1.4, alpha: 0.65 });
+      g.stroke({ color: coral, width: 1.3, alpha: 0.6 });
     }
   }
 
