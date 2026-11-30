@@ -53,7 +53,15 @@ export function ImpactPage() {
 
   const changed = useMemo(() => new Set(report.changes.map((change) => change.id)), [report]);
   const nodes = useMemo<MapNode[]>(
-    () => report.nodes.filter((node) => layers.has(node.layer) && node.kind !== 'type').map((node) => ({ ...node, changed: changed.has(node.id) })),
+    () =>
+      report.nodes
+        .filter((node) => layers.has(node.layer) && node.kind !== 'type')
+        .map((node) => {
+          const source = node.file ? report.sources[node.file] : undefined;
+          const text = source?.head ?? source?.base;
+          const code = text && node.line ? firstLines(text, node.line, node.endLine ?? node.line) : undefined;
+          return { ...node, changed: changed.has(node.id), where: where(node), ...(code ? { code } : {}) };
+        }),
     [report, layers, changed],
   );
   const filter = useCallback((node: MapNode) => !hidden.has(node.label) || node.changed, [hidden]);
@@ -149,6 +157,15 @@ export function ImpactPage() {
   );
 }
 
+/** The opening of a piece of code, short enough to read on the map. */
+function firstLines(text: string, line: number, end: number): string {
+  return text
+    .split('\n')
+    .slice(line - 1, Math.min(end, line + 3))
+    .map((item) => (item.length > 58 ? `${item.slice(0, 57)}…` : item))
+    .join('\n');
+}
+
 function NodeSearch({ onPick }: { onPick: (id: string) => void }) {
   const { report } = useReport();
   const [query, setQuery] = useState('');
@@ -198,7 +215,7 @@ function NodeSearch({ onPick }: { onPick: (id: string) => void }) {
 
 function Legend() {
   return (
-    <ul className="pointer-events-none absolute right-3 top-3 hidden flex-col gap-0.5 text-sm text-quiet sm:flex" aria-label="Legend">
+    <ul className="pointer-events-none absolute right-0 top-0 hidden flex-col gap-0.5 bg-basin py-2 pl-3 pr-3 text-sm text-quiet sm:flex" aria-label="Legend">
       {LABEL_ORDER.map((label) => (
         <li key={label} className="flex items-center justify-end gap-2">
           {LABELS[label].text} <Mark label={label} />

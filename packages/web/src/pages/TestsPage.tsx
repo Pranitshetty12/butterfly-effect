@@ -33,8 +33,11 @@ export function TestsPage() {
                       {test.reason} {test.file}
                     </span>
                   </span>
-                  <span className="mt-2 h-1.5 bg-basin" title={`Score ${test.score}`}>
-                    <span className="block h-full bg-quiet" style={{ width: `${(test.score / top) * 100}%` }} />
+                  <span className="text-right text-sm text-quiet">
+                    {i === 0 && <span className="block">closeness</span>}
+                    <span className="mt-2 block h-1.5 bg-basin" title={`Score ${test.score}`}>
+                      <span className="block h-full bg-quiet" style={{ width: `${(test.score / top) * 100}%` }} />
+                    </span>
                   </span>
                 </li>
               ))}

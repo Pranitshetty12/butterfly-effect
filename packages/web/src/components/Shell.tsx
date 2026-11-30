@@ -27,7 +27,7 @@ export function Shell() {
   const palette = usePalette();
   const { pathname } = useLocation();
   const wide = pathname.startsWith('/r/');
-  const link = ({ isActive }: { isActive: boolean }): string => `py-1 text-fg no-underline hover:underline ${isActive ? 'border-b-2 border-fg' : ''}`;
+  const link = ({ isActive }: { isActive: boolean }): string => `border-b-2 py-0.5 text-fg no-underline ${isActive ? 'border-fg' : 'border-transparent hover:border-contour'}`;
   return (
     <div className={wide ? 'flex min-h-dvh flex-col lg:h-dvh' : 'flex min-h-dvh flex-col'}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-fg focus:p-2 focus:text-ink">

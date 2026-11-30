@@ -64,7 +64,8 @@ function segmentPool(all: readonly Template[], name: string, route: RouteInfo): 
     parts.forEach((part, i) => {
       if (part !== `:${name}`) return;
       const sameParent = parts[i - 1] === route.path.split('/')[route.path.split('/').indexOf(`:${name}`) - 1];
-      if (!sameParent) return;
+      // A name like :sku means the same thing everywhere. A bare :id does not.
+      if (name === 'id' && !sameParent) return;
       for (const step of template.steps) values.add(step.url.split('?')[0]!.split('/')[i]!);
     });
   }
@@ -105,7 +106,7 @@ export function planScenarios(
   recorded: readonly Scenario[],
   impacted: ReadonlySet<string>,
   interesting: readonly number[],
-  generated = 28,
+  generated = 26,
 ): Scenario[] {
   const touches = (scenario: Scenario): boolean => scenario.steps.some((step) => impacted.has(routeOf(routes, step)?.id ?? ''));
   const out: Scenario[] = recorded.filter(touches);
@@ -128,7 +129,8 @@ export function planScenarios(
   const usable = all.filter((template) => impacted.has(template.route.id) || template.route.method !== 'GET');
   if (usable.length > 0 && generated > 0) {
     const step = fc.oneof(...usable.map((template) => stepArbitrary(template, all, interesting)));
-    const sequence = fc.array(step, { minLength: 1, maxLength: 6 });
+    // Starting an app costs more than a request, so sequences are long. Shrinking makes them short again.
+    const sequence = fc.array(step, { minLength: 3, maxLength: 14, size: 'max' });
     fc.sample(sequence, { numRuns: generated, seed: 77 }).forEach((steps, i) => {
       const scenario: Scenario = { name: `generated sequence ${i + 1}`, origin: 'generated', clock: i % 4 === 3 ? NIGHT_CLOCK : DAY_CLOCK, steps };
       if (touches(scenario)) out.push(scenario);

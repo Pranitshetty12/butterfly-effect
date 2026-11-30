@@ -69,7 +69,11 @@ export function MapView({ nodes, edges, selected, ripple = null, filter, onSelec
         span.style.display = '';
         span.style.opacity = spot.faded ? '0.25' : spot.label === 'NO KNOWN PATH' && !spot.strong ? '0.7' : '1';
         span.style.transform = `translate(${spot.x.toFixed(1)}px, ${spot.y.toFixed(1)}px) ${spot.side === 'left' ? 'translate(-100%, -50%)' : spot.side === 'top' ? 'translate(-50%, -50%)' : 'translate(0, -50%)'}`;
-        if (span.textContent !== spot.name) span.textContent = spot.name;
+        const text = spot.detail === '' ? spot.name : `${spot.name}\n${spot.detail}`;
+        span.classList.toggle('deep', spot.detail !== '');
+        span.style.width = spot.width > 0 ? `${spot.width}px` : '';
+        if (span.textContent !== text) span.textContent = text;
+        if (spot.detail !== '') span.style.transform = span.style.transform.replace(/-50%\)$/, '-0.7em)').replace(/translate\(0(px)?, -50%\)$/, 'translate(0, -0.7em)');
       });
     };
     let last = 0;

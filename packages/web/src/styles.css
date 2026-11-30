@@ -222,6 +222,24 @@
   padding: 0.05rem 0.4rem;
   z-index: 2;
 }
+.map-label.deep {
+  max-width: 430px;
+  white-space: pre;
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  line-height: 17px;
+  background: color-mix(in srgb, var(--basin) 88%, transparent);
+  padding: 0.1rem 0.4rem;
+  border-left: 1px solid var(--contour);
+}
+.map-label.deep::first-line {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.map-label.deep.strong {
+  background: var(--fg);
+}
 .map-ring {
   position: absolute;
   left: 0;

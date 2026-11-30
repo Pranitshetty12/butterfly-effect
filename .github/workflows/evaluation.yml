@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   truth:
-    if: ${{ !contains(github.ref_name, 'oss') }}
+    if: ${{ contains(github.ref_name, 'truth') || contains(github.ref_name, 'heldout') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:

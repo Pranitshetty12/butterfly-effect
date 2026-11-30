@@ -61,6 +61,9 @@ function functionTargets(comparison: Comparison, nodes: readonly ReportNode[]): 
     .filter((node) => node.kind === 'function' && node.label === 'POSSIBLE' && node.layer !== 'test')
     .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
   const changedIds = comparison.changes.map((change) => change.id);
+  const readsOf = (ids: readonly string[]): string[] =>
+    comparison.graph.edges.filter((edge) => edge.kind === 'references' && ids.includes(edge.to) && edge.from !== edge.to).map((edge) => edge.from);
+  const nearChange = [...changedIds, ...readsOf(changedIds)];
   for (const node of candidates) {
     const old = functionSupport(comparison.base, node.id);
     const next = functionSupport(comparison.head, node.id);
@@ -70,20 +73,25 @@ function functionTargets(comparison: Comparison, nodes: readonly ReportNode[]): 
     else if (targets.length >= MAX_FUNCTIONS) refused.set(node.id, 'over the limit of functions per run');
     else {
       const path = node.path.map((index) => comparison.graph.edges[index]!.from);
-      const interesting = interestingNumbers([comparison.base, comparison.head], [node.id, ...path, ...changedIds]);
-      targets.push({ ...old.target, interesting, words: wordsFor(comparison.base, [node.id, ...path]) });
+      const interesting = interestingNumbers([comparison.base, comparison.head], [...nearChange, node.id, ...readsOf([node.id]), ...path]);
+      targets.push({ ...old.target, interesting, words: wordsFor(comparison, [...nearChange, node.id, ...readsOf([node.id]), ...path]) });
     }
   }
   return { targets, refused };
 }
 
-function wordsFor(analysis: Analysis, ids: readonly string[]): string[] {
+/** Quoted words and table keys near the change. */
+function wordsFor(comparison: Comparison, ids: readonly string[]): string[] {
   const words = new Set<string>();
-  for (const id of ids) {
-    const text = analysis.units.get(id)?.roots.map((root) => root.getText()).join('\n') ?? '';
-    for (const match of text.matchAll(/'([\w -]{1,24})'/g)) words.add(match[1]!);
+  for (const analysis of [comparison.base, comparison.head] satisfies Analysis[]) {
+    for (const id of ids) {
+      const unit = analysis.units.get(id);
+      const text = unit?.roots.map((root) => root.getText()).join('\n') ?? '';
+      for (const match of text.matchAll(/'([\w -]{1,24})'|"([\w -]{1,24})"/g)) words.add((match[1] ?? match[2])!);
+      if (unit?.kind === 'constant') for (const match of text.matchAll(/[{,]\s*(\w{1,24})\s*:/g)) words.add(match[1]!);
+    }
   }
-  return [...words].slice(0, 16);
+  return [...words].slice(0, 24);
 }
 
 export function applyProofs(report: Report, proofs: readonly Proof[]): void {

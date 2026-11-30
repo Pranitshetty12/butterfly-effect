@@ -1,0 +1,66 @@
+[
+ {
+  "case": "d01-trunc",
+  "target": "src/domain/discount.ts#discountAmount",
+  "verdict": "real difference",
+  "example": "discountAmount(\"percent\", 113, -4)",
+  "old": "[\"value\",-5]",
+  "new": "[\"value\",-4]"
+ },
+ {
+  "case": "d01-trunc",
+  "target": "src/domain/pricing.ts#priceOrder",
+  "verdict": "real difference",
+  "example": "priceOrder([{ quantity: 1, sku: \"\", taxClass: \"food\", unitPriceCents: -1 }], \"CA\", \"\", null, new Date(\"2026-11-03T05:00:00.000Z\"))",
+  "old": "[\"value\",{\"lines\":[{\"quantity\":1,\"sku\":\"\",\"taxClass\":\"food\",\"unitPriceCents\":-1,\"lineCents\":-1,\"discountCents\":-1,\"netCents\":0,\"taxCents\":0}],\"subtotalCents\":-1,\"discountCents\":-1,\"shippingCents\":595,",
+  "new": "[\"value\",{\"lines\":[{\"quantity\":1,\"sku\":\"\",\"taxClass\":\"food\",\"unitPriceCents\":-1,\"lineCents\":-1,\"discountCents\":0,\"netCents\":-1,\"taxCents\":0}],\"subtotalCents\":-1,\"discountCents\":-1,\"shippingCents\":595,"
+ },
+ {
+  "case": "d02-scale",
+  "target": "src/domain/discount.ts#discountAmount",
+  "verdict": "real difference",
+  "example": "discountAmount(\"percent\", 25, 100001)",
+  "old": "[\"value\",25000]",
+  "new": "[\"value\",25001]"
+ },
+ {
+  "case": "d02-scale",
+  "target": "src/domain/pricing.ts#priceOrder",
+  "verdict": "real difference",
+  "example": "priceOrder([{ quantity: 3, sku: \"\", taxClass: \"standard\", unitPriceCents: 99698 }], \"CA\", \"\", null, new Date(\"2026-11-03T05:00:00.000Z\"))",
+  "old": "[\"value\",{\"lines\":[{\"quantity\":3,\"sku\":\"\",\"taxClass\":\"standard\",\"unitPriceCents\":99698,\"lineCents\":299094,\"discountCents\":0,\"netCents\":299094,\"taxCents\":21684}],\"subtotalCents\":299094,\"discountCents\":",
+  "new": "[\"value\",{\"lines\":[{\"quantity\":3,\"sku\":\"\",\"taxClass\":\"standard\",\"unitPriceCents\":99698,\"lineCents\":299094,\"discountCents\":0,\"netCents\":299094,\"taxCents\":21685}],\"subtotalCents\":299094,\"discountCents\":"
+ },
+ {
+  "case": "d11-shipping-cap",
+  "target": "src/domain/pricing.ts#priceOrder",
+  "verdict": "real difference",
+  "example": "priceOrder([{ quantity: 13, sku: \"\", taxClass: \"food\", unitPriceCents: 0 }], \"CA\", \"\", null, new Date(\"2026-01-02T00:00:00.001Z\"))",
+  "old": "[\"value\",{\"lines\":[{\"quantity\":13,\"sku\":\"\",\"taxClass\":\"food\",\"unitPriceCents\":0,\"lineCents\":0,\"discountCents\":0,\"netCents\":0,\"taxCents\":0}],\"subtotalCents\":0,\"discountCents\":0,\"shippingCents\":1995,\"ta",
+  "new": "[\"value\",{\"lines\":[{\"quantity\":13,\"sku\":\"\",\"taxClass\":\"food\",\"unitPriceCents\":0,\"lineCents\":0,\"discountCents\":0,\"netCents\":0,\"taxCents\":0}],\"subtotalCents\":0,\"discountCents\":0,\"shippingCents\":1990,\"ta"
+ },
+ {
+  "case": "d13-terms",
+  "target": "route:POST /api/orders",
+  "verdict": "real difference",
+  "example": "[{\"method\":\"POST\",\"url\":\"/api/orders\",\"body\":{\"cartId\":3}}]",
+  "old": "{\"out\":[[201,\"{\\\"id\\\":5,\\\"status\\\":\\\"placed\\\",\\\"placedAt\\\":\\\"2026-03-05T14:30:00.000Z\\\",\\\"subtotalCents\\\":2600,\\\"discountCents\\\":130,\\\"shippingCents\\\":595,\\\"taxCents\\\":0,\\\"totalCents\\\":3065,\\\"invoiceN",
+  "new": "{\"out\":[[201,\"{\\\"id\\\":5,\\\"status\\\":\\\"placed\\\",\\\"placedAt\\\":\\\"2026-03-05T14:30:00.000Z\\\",\\\"subtotalCents\\\":2600,\\\"discountCents\\\":130,\\\"shippingCents\\\":595,\\\"taxCents\\\":0,\\\"totalCents\\\":3065,\\\"invoiceN"
+ },
+ {
+  "case": "d14-low-stock",
+  "target": "route:POST /api/inventory/:sku/adjust",
+  "verdict": "real difference",
+  "example": "[{\"method\":\"POST\",\"url\":\"/api/inventory/TEA-02/adjust\",\"body\":{\"delta\":1}}]",
+  "old": "{\"out\":[[200,\"{\\\"sku\\\":\\\"TEA-02\\\",\\\"available\\\":10,\\\"status\\\":\\\"low\\\"}\"]],\"rows\":{\"Cart\":[\"{\\\"id\\\": 1, \\\"customerId\\\": 1, \\\"discountCode\\\": null}\",\"{\\\"id\\\": 2, \\\"customerId\\\": 2, \\\"discountCode\\\": \\\"T",
+  "new": "{\"out\":[[200,\"{\\\"sku\\\":\\\"TEA-02\\\",\\\"available\\\":10,\\\"status\\\":\\\"in-stock\\\"}\"]],\"rows\":{\"Cart\":[\"{\\\"id\\\": 1, \\\"customerId\\\": 1, \\\"discountCode\\\": null}\",\"{\\\"id\\\": 2, \\\"customerId\\\": 2, \\\"discountCode\\\""
+ },
+ {
+  "case": "d16-release-one",
+  "target": "route:POST /api/orders/:id/cancel",
+  "verdict": "real difference",
+  "example": "[{\"method\":\"POST\",\"url\":\"/api/orders/1/cancel\"}]",
+  "old": "{\"out\":[[200,\"{\\\"id\\\":1,\\\"status\\\":\\\"cancelled\\\",\\\"placedAt\\\":\\\"2025-12-31T23:30:00.000Z\\\",\\\"subtotalCents\\\":2800,\\\"discountCents\\\":0,\\\"shippingCents\\\":720,\\\"taxCents\\\":249,\\\"totalCents\\\":3769,\\\"invoi",
+  "new": "{\"out\":[[200,\"{\\\"id\\\":1,\\\"status\\\":\\\"cancelled\\\",\\\"placedAt\\\":\\\"2025-12-31T23:30:00.000Z\\\",\\\"subtotalCents\\\":2800,\\\"discountCents\\\":0,\\\"shippingCents\\\":720,\\\"taxCents\\\":249,\\\"totalCents\\\":3769,\\\"invoi"
+ }
+]
