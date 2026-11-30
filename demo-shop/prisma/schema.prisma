@@ -1,0 +1,120 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Customer {
+  id       Int       @id @default(autoincrement())
+  name     String
+  email    String    @unique
+  company  String?
+  region   String
+  loyalty  String    @default("standard")
+  carts    Cart[]
+  orders   Order[]
+}
+
+model Product {
+  id         Int         @id @default(autoincrement())
+  sku        String      @unique
+  name       String
+  category   String
+  priceCents Int
+  taxClass   String      @default("standard")
+  active     Boolean     @default(true)
+  stock      Stock?
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+}
+
+model Stock {
+  productId    Int     @id
+  onHand       Int
+  reserved     Int     @default(0)
+  reorderPoint Int     @default(5)
+  product      Product @relation(fields: [productId], references: [id])
+}
+
+model Discount {
+  code          String    @id
+  kind          String
+  value         Int
+  minSpendCents Int       @default(0)
+  expiresAt     DateTime?
+  usageCount    Int       @default(0)
+}
+
+model Cart {
+  id           Int        @id @default(autoincrement())
+  customerId   Int
+  discountCode String?
+  customer     Customer   @relation(fields: [customerId], references: [id])
+  items        CartItem[]
+}
+
+model CartItem {
+  cartId    Int
+  productId Int
+  quantity  Int
+  cart      Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+
+  @@id([cartId, productId])
+}
+
+model Order {
+  id            Int         @id @default(autoincrement())
+  customerId    Int
+  status        String      @default("placed")
+  discountCode  String?
+  subtotalCents Int
+  discountCents Int
+  shippingCents Int
+  taxCents      Int
+  totalCents    Int
+  placedAt      DateTime    @db.Timestamptz(3)
+  customer      Customer    @relation(fields: [customerId], references: [id])
+  items         OrderItem[]
+  invoice       Invoice?
+}
+
+model OrderItem {
+  orderId        Int
+  productId      Int
+  quantity       Int
+  unitPriceCents Int
+  lineCents      Int
+  order          Order   @relation(fields: [orderId], references: [id])
+  product        Product @relation(fields: [productId], references: [id])
+
+  @@id([orderId, productId])
+}
+
+model Invoice {
+  id         Int           @id @default(autoincrement())
+  orderId    Int           @unique
+  number     String        @unique
+  issuedOn   String
+  dueOn      String
+  taxCents   Int
+  totalCents Int
+  order      Order         @relation(fields: [orderId], references: [id])
+  lines      InvoiceLine[]
+}
+
+model InvoiceLine {
+  invoiceId   Int
+  position    Int
+  description String
+  quantity    Int
+  netCents    Int
+  taxCents    Int
+  invoice     Invoice @relation(fields: [invoiceId], references: [id])
+
+  @@id([invoiceId, position])
+}
