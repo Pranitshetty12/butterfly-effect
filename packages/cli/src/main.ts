@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { analyzeChange, htmlReport } from '@butterfly/runner';
+import { analyzeChange, htmlReport, removeOwnRuns } from '@butterfly/runner';
 import type { Report } from '@butterfly/runner';
 import { USAGE, UsageError, parse } from './args.ts';
 import type { AnalyzeOptions } from './args.ts';
@@ -46,4 +46,7 @@ export async function run(argv: readonly string[]): Promise<number> {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) process.exitCode = await run(process.argv.slice(2));
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => void removeOwnRuns().finally(() => process.exit(130)));
+  process.exitCode = await run(process.argv.slice(2));
+}

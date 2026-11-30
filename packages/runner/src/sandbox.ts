@@ -116,6 +116,7 @@ export class Sandbox {
 
   constructor() {
     this.run = randomBytes(5).toString('hex');
+    live.add(this.run);
   }
 
   name(part: string): string {
@@ -232,7 +233,15 @@ REVOKE ALL ON DATABASE tpl_${side} FROM PUBLIC;`);
   async close(): Promise<void> {
     for (const channel of this.#channels) channel.close();
     await removeRun(this.run);
+    live.delete(this.run);
   }
+}
+
+const live = new Set<string>();
+
+/** Removes everything this process started. Used when it is interrupted. */
+export async function removeOwnRuns(): Promise<void> {
+  for (const run of live) await removeRun(run);
 }
 
 function secret(): string {

@@ -3,4 +3,4 @@ export { escapeHtml, htmlReport } from './html.ts';
 export { analyzeChange, applyProofs, databasePlan } from './engine.ts';
 export type { AnalyzeRequest } from './engine.ts';
 export { dockerAvailable } from './docker.ts';
-export { Sandbox, isolationFlags, removeRun, removeStaleRuns, LIMITS } from './sandbox.ts';
+export { Sandbox, isolationFlags, removeOwnRuns, removeRun, removeStaleRuns, LIMITS } from './sandbox.ts';
