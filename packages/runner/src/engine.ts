@@ -167,8 +167,12 @@ export async function analyzeChange(request: AnalyzeRequest): Promise<Report> {
     for (const [id, reason] of refused) {
       const node = report.nodes.find((item) => item.id === id)!;
       if (node.executed || node.label !== 'POSSIBLE') continue;
+      if (node.layer === 'ui') {
+        node.reason = 'The change can reach this. UI code is followed but not executed.';
+        continue;
+      }
       node.reason = `The change can reach this. It was not called directly: ${reason}.`;
-      if (!node.executed) node.label = 'UNKNOWN';
+      node.label = 'UNKNOWN';
     }
   } catch (error) {
     const detail = error instanceof DependencyError ? error.message : `The sandbox failed: ${(error as Error).message}`;
@@ -196,7 +200,10 @@ async function proveApi(
   progress('Generating the database client');
   for (const side of ['old', 'new'] as const) {
     const generated = await sandbox.exec(side, ['node', 'node_modules/prisma/build/index.js', 'generate'], { env: { DATABASE_URL: 'postgresql://localhost/none', CHECKPOINT_DISABLE: '1', PRISMA_HIDE_UPDATE_MESSAGE: '1' } });
-    if (generated.code !== 0) return `The database client could not be generated on the ${side} side.`;
+    if (generated.code !== 0) {
+      const detail = (generated.stderr || generated.stdout).replace(/\u001b\[[\d;]*m/g, '').trim().split('\n').slice(-4).join(' ');
+      return `The database client could not be generated on the ${side} side: ${detail.slice(0, 500)}`;
+    }
   }
   const plan = databasePlan(project.files, comparison.head.project.files, config.prisma.migrations, config.prisma.seed);
   if (plan.old.migrations.length === 0) return 'There are no committed SQL migrations.';
