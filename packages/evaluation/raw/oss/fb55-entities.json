@@ -1,0 +1,350 @@
+{
+ "name": "fb55/entities",
+ "license": "BSD-2-Clause",
+ "url": "https://github.com/fb55/entities.git",
+ "commits": 12,
+ "why": "TypeScript, npm lockfile, exported functions over strings",
+ "head": "d1158bf8ebc2d543d8f677368d16f0ff45c14600",
+ "attempts": [
+  {
+   "commit": "d1158bf8ebc2d543d8f677368d16f0ff45c14600",
+   "date": "2026-10-28",
+   "subject": "feat(decode)!: hash-table decoder replacing the binary trie (#2336)",
+   "outcome": "executed",
+   "detail": "Both versions ran in separate containers without internet. No app is configured, so no requests were replayed",
+   "changes": 128,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 95,
+    "UNSTABLE": 0,
+    "UNKNOWN": 60,
+    "NO KNOWN PATH": 0
+   },
+   "functionsTried": 13,
+   "unstable": 0,
+   "proven": [],
+   "suite": {
+    "total": 539,
+    "oldFailed": 1,
+    "newlyFailed": 0
+   },
+   "runtime": "observed",
+   "runtimeDetail": "515 tests ran with per-test coverage",
+   "seconds": 48.6
+  },
+  {
+   "commit": "914e397c81b8045c30dc1e80328ee3de96921dbb",
+   "date": "2026-10-28",
+   "subject": "fix(escape): escape `<` and `>` in attribute values (#2398)",
+   "outcome": "executed",
+   "detail": "Both versions ran in separate containers without internet. No app is configured, so no requests were replayed",
+   "changes": 2,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 27,
+    "UNSTABLE": 0,
+    "UNKNOWN": 16,
+    "NO KNOWN PATH": 34
+   },
+   "functionsTried": 13,
+   "unstable": 0,
+   "proven": [],
+   "suite": {
+    "total": 515,
+    "oldFailed": 0,
+    "newlyFailed": 0
+   },
+   "runtime": "observed",
+   "runtimeDetail": "514 tests ran with per-test coverage",
+   "seconds": 22.9
+  },
+  {
+   "commit": "622209ae02bd80bfeaece33523f7060d58b1d5fe",
+   "date": "2026-09-08",
+   "subject": "feat!: use faster numeric encoding and shorter entity names (#2355)",
+   "outcome": "executed",
+   "detail": "Both versions ran in separate containers without internet. No app is configured, so no requests were replayed",
+   "changes": 7,
+   "labels": {
+    "PROVEN": 2,
+    "POSSIBLE": 24,
+    "UNSTABLE": 0,
+    "UNKNOWN": 16,
+    "NO KNOWN PATH": 36
+   },
+   "functionsTried": 12,
+   "unstable": 0,
+   "proven": [
+    {
+     "target": "src/index.ts#encode",
+     "input": "encode(\"-\", 1)",
+     "old": "{\"status\":\"value\",\"value\":\"&#x2d;\"}",
+     "new": "{\"status\":\"value\",\"value\":\"&#45;\"}"
+    },
+    {
+     "target": "src/encode.ts#encodeHTML",
+     "input": "encodeHTML(\"-\")",
+     "old": "{\"status\":\"value\",\"value\":\"&#x2d;\"}",
+     "new": "{\"status\":\"value\",\"value\":\"&#45;\"}"
+    }
+   ],
+   "suite": {
+    "total": 514,
+    "oldFailed": 0,
+    "newlyFailed": 0
+   },
+   "runtime": "observed",
+   "runtimeDetail": "518 tests ran with per-test coverage",
+   "seconds": 44.6
+  },
+  {
+   "commit": "05af0b37dcea478f89e32443a6c9d57dfed43dd8",
+   "date": "2026-09-07",
+   "subject": "fix(decode): skip Windows-1252 C1 remap for XML numeric references (#2347)",
+   "outcome": "executed",
+   "detail": "Both versions ran in separate containers without internet. No app is configured, so no requests were replayed",
+   "changes": 10,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 25,
+    "UNSTABLE": 0,
+    "UNKNOWN": 16,
+    "NO KNOWN PATH": 37
+   },
+   "functionsTried": 12,
+   "unstable": 0,
+   "proven": [],
+   "suite": {
+    "total": 518,
+    "oldFailed": 0,
+    "newlyFailed": 0
+   },
+   "runtime": "observed",
+   "runtimeDetail": "502 tests ran with per-test coverage",
+   "seconds": 40.8
+  },
+  {
+   "commit": "1d737a27e79cf209033838c4fb286110ad3789b4",
+   "date": "2026-09-07",
+   "subject": "fix: preserve compatibility for the next release (#2348)",
+   "outcome": "executed",
+   "detail": "Both versions ran in separate containers without internet. No app is configured, so no requests were replayed",
+   "changes": 12,
+   "labels": {
+    "PROVEN": 3,
+    "POSSIBLE": 27,
+    "UNSTABLE": 0,
+    "UNKNOWN": 15,
+    "NO KNOWN PATH": 32
+   },
+   "functionsTried": 15,
+   "unstable": 0,
+   "proven": [
+    {
+     "target": "src/escape.ts#getCodePoint",
+     "input": "getCodePoint(\"\", 0)",
+     "old": "{\"status\":\"value\",\"value\":{\"$\":\"NaN\"}}",
+     "new": "{\"status\":\"value\",\"value\":{\"$\":\"undefined\"}}"
+    },
+    {
+     "target": "src/index.ts#encode",
+     "input": "encode(\"-\", 1)",
+     "old": "{\"status\":\"value\",\"value\":\"&#45;\"}",
+     "new": "{\"status\":\"value\",\"value\":\"&#x2d;\"}"
+    },
+    {
+     "target": "src/encode.ts#encodeHTML",
+     "input": "encodeHTML(\"-\")",
+     "old": "{\"status\":\"value\",\"value\":\"&#45;\"}",
+     "new": "{\"status\":\"value\",\"value\":\"&#x2d;\"}"
+    }
+   ],
+   "suite": {
+    "total": 501,
+    "oldFailed": 0,
+    "newlyFailed": 0
+   },
+   "runtime": "observed",
+   "runtimeDetail": "483 tests ran with per-test coverage",
+   "seconds": 45.8
+  },
+  {
+   "commit": "ced2b55578971a36900e7ca5e16a030c3ea00e22",
+   "date": "2026-09-06",
+   "subject": "perf(decode): faster entity decoding (#2248)",
+   "outcome": "executed",
+   "detail": "Both versions ran in separate containers without internet. No app is configured, so no requests were replayed",
+   "changes": 36,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 35,
+    "UNSTABLE": 0,
+    "UNKNOWN": 43,
+    "NO KNOWN PATH": 0
+   },
+   "functionsTried": 11,
+   "unstable": 0,
+   "proven": [],
+   "suite": {
+    "total": 483,
+    "oldFailed": 0,
+    "newlyFailed": 0
+   },
+   "runtime": "observed",
+   "runtimeDetail": "317 tests ran with per-test coverage",
+   "seconds": 17.4
+  },
+  {
+   "commit": "c257e6c66956b66cacfc94f0bca2d65e0791d2c3",
+   "date": "2026-07-06",
+   "subject": "fix(escape): restore deprecated getCodePoint export (#2268)",
+   "outcome": "executed",
+   "detail": "Both versions ran in separate containers without internet. No app is configured, so no requests were replayed",
+   "changes": 2,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 9,
+    "UNSTABLE": 0,
+    "UNKNOWN": 61,
+    "NO KNOWN PATH": 0
+   },
+   "functionsTried": 7,
+   "unstable": 0,
+   "proven": [],
+   "suite": {
+    "total": 317,
+    "oldFailed": 0,
+    "newlyFailed": 0
+   },
+   "runtime": "observed",
+   "runtimeDetail": "313 tests ran with per-test coverage",
+   "seconds": 33.3
+  },
+  {
+   "commit": "56ec2cf7a3c6293ac6480d43518d730806641d26",
+   "date": "2026-07-06",
+   "subject": "perf(encode): faster scanning in encodeHTML (#2247)",
+   "outcome": "executed",
+   "detail": "Both versions ran in separate containers without internet. No app is configured, so no requests were replayed",
+   "changes": 11,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 15,
+    "UNSTABLE": 0,
+    "UNKNOWN": 12,
+    "NO KNOWN PATH": 42
+   },
+   "functionsTried": 8,
+   "unstable": 0,
+   "proven": [],
+   "suite": {
+    "total": 313,
+    "oldFailed": 0,
+    "newlyFailed": 0
+   },
+   "runtime": "observed",
+   "runtimeDetail": "311 tests ran with per-test coverage",
+   "seconds": 12.9
+  },
+  {
+   "commit": "2d611e2cc256b1d890984317bbb5074a88e9046f",
+   "date": "2026-07-02",
+   "subject": "docs: fix incorrect documentation (#2270)",
+   "outcome": "nothing to execute",
+   "detail": "Nothing that runs has changed, so nothing was executed",
+   "changes": 0,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 0,
+    "UNSTABLE": 0,
+    "UNKNOWN": 0,
+    "NO KNOWN PATH": 65
+   },
+   "functionsTried": 0,
+   "unstable": 0,
+   "proven": [],
+   "suite": null,
+   "runtime": "skipped",
+   "runtimeDetail": "Nothing to observe",
+   "seconds": 0.3
+  },
+  {
+   "commit": "85db1a75efb84c0d430e8673517c3b1021046df0",
+   "date": "2026-07-01",
+   "subject": "perf(escape): faster encodeXML and escape helpers (#2246)",
+   "outcome": "executed",
+   "detail": "Both versions ran in separate containers without internet. No app is configured, so no requests were replayed",
+   "changes": 9,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 11,
+    "UNSTABLE": 0,
+    "UNKNOWN": 11,
+    "NO KNOWN PATH": 44
+   },
+   "functionsTried": 9,
+   "unstable": 0,
+   "proven": [],
+   "suite": {
+    "total": 311,
+    "oldFailed": 0,
+    "newlyFailed": 0
+   },
+   "runtime": "observed",
+   "runtimeDetail": "302 tests ran with per-test coverage",
+   "seconds": 34.1
+  },
+  {
+   "commit": "00913aa9dfea27f38f46900a52137a98cd9149c0",
+   "date": "2026-07-01",
+   "subject": "fix(decode): do not over-consume streaming legacy compact-run entity (#2262)",
+   "outcome": "executed",
+   "detail": "Both versions ran in separate containers without internet. No app is configured, so no requests were replayed",
+   "changes": 2,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 11,
+    "UNSTABLE": 0,
+    "UNKNOWN": 5,
+    "NO KNOWN PATH": 47
+   },
+   "functionsTried": 1,
+   "unstable": 0,
+   "proven": [],
+   "suite": {
+    "total": 302,
+    "oldFailed": 0,
+    "newlyFailed": 0
+   },
+   "runtime": "observed",
+   "runtimeDetail": "301 tests ran with per-test coverage",
+   "seconds": 9.5
+  },
+  {
+   "commit": "739be0c43acd6696f5da189408bbf28fa7954352",
+   "date": "2026-06-23",
+   "subject": "build(deps-dev): bump @feedic/eslint-config from 0.4.1 to 0.5.0 (#2261)",
+   "outcome": "executed",
+   "detail": "Both versions ran in separate containers without internet. No app is configured, so no requests were replayed",
+   "changes": 14,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 26,
+    "UNSTABLE": 0,
+    "UNKNOWN": 37,
+    "NO KNOWN PATH": 0
+   },
+   "functionsTried": 13,
+   "unstable": 0,
+   "proven": [],
+   "suite": {
+    "total": 301,
+    "oldFailed": 0,
+    "newlyFailed": 0
+   },
+   "runtime": "observed",
+   "runtimeDetail": "301 tests ran with per-test coverage",
+   "seconds": 57.3
+  }
+ ]
+}

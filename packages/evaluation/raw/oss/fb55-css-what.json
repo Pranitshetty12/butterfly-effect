@@ -1,0 +1,306 @@
+{
+ "name": "fb55/css-what",
+ "license": "BSD-2-Clause",
+ "url": "https://github.com/fb55/css-what.git",
+ "commits": 12,
+ "why": "TypeScript, npm lockfile, Vitest era, exported functions over strings",
+ "head": "67dc650dda1f8e7739c3c30f1fc492f0fad81e85",
+ "attempts": [
+  {
+   "commit": "67dc650dda1f8e7739c3c30f1fc492f0fad81e85",
+   "date": "2026-11-22",
+   "subject": "fix: Escaping of pseudo-class arguments (#1906)",
+   "outcome": "executed",
+   "detail": "Both versions ran in separate containers without internet. No app is configured, so no requests were replayed",
+   "changes": 4,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 2,
+    "UNSTABLE": 0,
+    "UNKNOWN": 11,
+    "NO KNOWN PATH": 26
+   },
+   "functionsTried": 1,
+   "unstable": 0,
+   "proven": [],
+   "suite": {
+    "total": 1753,
+    "oldFailed": 0,
+    "newlyFailed": 0
+   },
+   "runtime": "observed",
+   "runtimeDetail": "1751 tests ran with per-test coverage",
+   "seconds": 41.6
+  },
+  {
+   "commit": "f65a6cbdff1adecf999d808c1ce81d991f77d769",
+   "date": "2026-10-10",
+   "subject": "fix: stringify deeply nested selectors iteratively",
+   "outcome": "executed",
+   "detail": "Both versions ran in separate containers without internet. No app is configured, so no requests were replayed",
+   "changes": 3,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 1,
+    "UNSTABLE": 0,
+    "UNKNOWN": 11,
+    "NO KNOWN PATH": 26
+   },
+   "functionsTried": 1,
+   "unstable": 0,
+   "proven": [],
+   "suite": {
+    "total": 1751,
+    "oldFailed": 0,
+    "newlyFailed": 0
+   },
+   "runtime": "observed",
+   "runtimeDetail": "1750 tests ran with per-test coverage",
+   "seconds": 29
+  },
+  {
+   "commit": "ad0793041553df98bd1dea76cee8d0d7d3d043df",
+   "date": "2026-10-10",
+   "subject": "style: drop the comment about recursion",
+   "outcome": "nothing to execute",
+   "detail": "Nothing that runs has changed, so nothing was executed",
+   "changes": 0,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 0,
+    "UNSTABLE": 0,
+    "UNKNOWN": 0,
+    "NO KNOWN PATH": 38
+   },
+   "functionsTried": 0,
+   "unstable": 0,
+   "proven": [],
+   "suite": null,
+   "runtime": "skipped",
+   "runtimeDetail": "Nothing to observe",
+   "seconds": 0.2
+  },
+  {
+   "commit": "bcb0bdb6f01e33b84d19ec02e7ca1a5dd28650a1",
+   "date": "2026-10-10",
+   "subject": "fix: parse deeply nested selectors iteratively",
+   "outcome": "executed",
+   "detail": "Both versions ran in separate containers without internet. No app is configured, so no requests were replayed",
+   "changes": 2,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 1,
+    "UNSTABLE": 0,
+    "UNKNOWN": 11,
+    "NO KNOWN PATH": 26
+   },
+   "functionsTried": 1,
+   "unstable": 0,
+   "proven": [],
+   "suite": {
+    "total": 1750,
+    "oldFailed": 0,
+    "newlyFailed": 0
+   },
+   "runtime": "observed",
+   "runtimeDetail": "1748 tests ran with per-test coverage",
+   "seconds": 7.4
+  },
+  {
+   "commit": "b8420ca444cc569d8ec3950bfa1b5a53945d255d",
+   "date": "2026-10-09",
+   "subject": "fix(stringify): escape all special characters in identifiers (#1802)",
+   "outcome": "executed",
+   "detail": "Both versions ran in separate containers without internet. No app is configured, so no requests were replayed",
+   "changes": 2,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 2,
+    "UNSTABLE": 0,
+    "UNKNOWN": 10,
+    "NO KNOWN PATH": 26
+   },
+   "functionsTried": 1,
+   "unstable": 0,
+   "proven": [],
+   "suite": {
+    "total": 1748,
+    "oldFailed": 0,
+    "newlyFailed": 0
+   },
+   "runtime": "observed",
+   "runtimeDetail": "1736 tests ran with per-test coverage",
+   "seconds": 26.2
+  },
+  {
+   "commit": "0f74beede2f0aaf2d3b6252ed932b932a47f9e51",
+   "date": "2026-06-24",
+   "subject": "build(deps-dev): bump @feedic/eslint-config from 0.4.1 to 0.5.0 (#1807)",
+   "outcome": "executed",
+   "detail": "Both versions ran in separate containers without internet. No app is configured, so no requests were replayed",
+   "changes": 4,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 1,
+    "UNSTABLE": 0,
+    "UNKNOWN": 37,
+    "NO KNOWN PATH": 0
+   },
+   "functionsTried": 1,
+   "unstable": 0,
+   "proven": [],
+   "suite": {
+    "total": 1736,
+    "oldFailed": 0,
+    "newlyFailed": 0
+   },
+   "runtime": "observed",
+   "runtimeDetail": "1736 tests ran with per-test coverage",
+   "seconds": 47.6
+  },
+  {
+   "commit": "d14ab761c4ac616a668c6449db9035a4b2c6ce36",
+   "date": "2026-03-22",
+   "subject": "fix: align with CSS spec (#1741)",
+   "outcome": "executed",
+   "detail": "Both versions ran in separate containers without internet. No app is configured, so no requests were replayed",
+   "changes": 6,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 3,
+    "UNSTABLE": 0,
+    "UNKNOWN": 11,
+    "NO KNOWN PATH": 24
+   },
+   "functionsTried": 1,
+   "unstable": 0,
+   "proven": [],
+   "suite": {
+    "total": 1736,
+    "oldFailed": 0,
+    "newlyFailed": 0
+   },
+   "runtime": "observed",
+   "runtimeDetail": "944 tests ran with per-test coverage",
+   "seconds": 29.4
+  },
+  {
+   "commit": "62b7b0ecc567564eaf0520c5362fc2f9714b0a79",
+   "date": "2026-03-21",
+   "subject": "fix: escape slash, comma and semicolon char when stringify name (#1585)",
+   "outcome": "executed",
+   "detail": "Both versions ran in separate containers without internet. No app is configured, so no requests were replayed",
+   "changes": 2,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 3,
+    "UNSTABLE": 0,
+    "UNKNOWN": 10,
+    "NO KNOWN PATH": 25
+   },
+   "functionsTried": 1,
+   "unstable": 0,
+   "proven": [],
+   "suite": {
+    "total": 944,
+    "oldFailed": 0,
+    "newlyFailed": 0
+   },
+   "runtime": "observed",
+   "runtimeDetail": "938 tests ran with per-test coverage",
+   "seconds": 29.3
+  },
+  {
+   "commit": "27ec98fa6a845823bb3a6c3dd567e32046e8deb5",
+   "date": "2026-03-21",
+   "subject": "feat(parse): Support unescaped `:` in attribute names (#1739)",
+   "outcome": "executed",
+   "detail": "Both versions ran in separate containers without internet. No app is configured, so no requests were replayed",
+   "changes": 2,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 2,
+    "UNSTABLE": 0,
+    "UNKNOWN": 11,
+    "NO KNOWN PATH": 25
+   },
+   "functionsTried": 1,
+   "unstable": 0,
+   "proven": [],
+   "suite": {
+    "total": 938,
+    "oldFailed": 0,
+    "newlyFailed": 0
+   },
+   "runtime": "observed",
+   "runtimeDetail": "936 tests ran with per-test coverage",
+   "seconds": 5.6
+  },
+  {
+   "commit": "cb03c9a8dc6a210ac033b3096eca23573b2d6392",
+   "date": "2026-02-23",
+   "subject": "chore(lint): Use shared eslint config (#1710)",
+   "outcome": "could not execute",
+   "detail": "node_modules/@ampproject/remapping does not come from the npm registry",
+   "changes": 5,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 0,
+    "UNSTABLE": 0,
+    "UNKNOWN": 38,
+    "NO KNOWN PATH": 0
+   },
+   "functionsTried": 0,
+   "unstable": 0,
+   "proven": [],
+   "suite": null,
+   "runtime": "skipped",
+   "runtimeDetail": "Static analysis only",
+   "seconds": 0.3
+  },
+  {
+   "commit": "0e4ceda98d1d28d4fa737ce22a899c8adb7e0d60",
+   "date": "2025-11-20",
+   "subject": "build(deps-dev): bump eslint-plugin-unicorn from 55.0.0 to 56.0.1 (#1610)",
+   "outcome": "could not execute",
+   "detail": "node_modules/@ampproject/remapping does not come from the npm registry",
+   "changes": 3,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 0,
+    "UNSTABLE": 0,
+    "UNKNOWN": 38,
+    "NO KNOWN PATH": 0
+   },
+   "functionsTried": 0,
+   "unstable": 0,
+   "proven": [],
+   "suite": null,
+   "runtime": "skipped",
+   "runtimeDetail": "Static analysis only",
+   "seconds": 12.3
+  },
+  {
+   "commit": "244cda35f5d8bb03e20a11e36ef943933756052c",
+   "date": "2025-02-25",
+   "subject": "docs: remove references to obsolete +options+ parameter (#1463)",
+   "outcome": "nothing to execute",
+   "detail": "Nothing that runs has changed, so nothing was executed",
+   "changes": 0,
+   "labels": {
+    "PROVEN": 0,
+    "POSSIBLE": 0,
+    "UNSTABLE": 0,
+    "UNKNOWN": 0,
+    "NO KNOWN PATH": 38
+   },
+   "functionsTried": 0,
+   "unstable": 0,
+   "proven": [],
+   "suite": null,
+   "runtime": "skipped",
+   "runtimeDetail": "Nothing to observe",
+   "seconds": 0.2
+  }
+ ]
+}
