@@ -172,7 +172,9 @@ export async function analyzeChange(request: AnalyzeRequest): Promise<Report> {
         if (!changed.has(edge.from) || edge.kind !== 'references') continue;
         for (const seen of observed.edges) if (seen.from === edge.to) ran.add(seen.to);
       }
-      report.tests = rankTests(report.nodes.filter((node) => node.kind === 'test'), ran);
+      const sizes = new Map<string, number>();
+      for (const edge of observed.edges) if (ran.has(edge.to)) sizes.set(edge.to, (sizes.get(edge.to) ?? 0) + 1);
+      report.tests = rankTests(report.nodes.filter((node) => node.kind === 'test'), sizes);
     });
     report.sandbox = { status: 'used', detail: 'Both versions ran in separate containers without internet' };
 
