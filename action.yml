@@ -1,0 +1,52 @@
+name: Butterfly Effect
+description: Follow a change through the code and prove which behavior really changed
+inputs:
+  base:
+    description: Revision to compare against
+    default: ${{ github.event.pull_request.base.sha || github.event.before }}
+  head:
+    description: Revision to analyze
+    default: ${{ github.event.pull_request.head.sha || github.sha }}
+  project:
+    description: Directory inside the repository that holds the project
+    default: ''
+  fail-on:
+    description: proven, unstable, unknown or never
+    default: never
+  static:
+    description: Set to true to skip the sandbox
+    default: 'false'
+outputs:
+  report:
+    description: Path of the JSON report
+    value: ${{ steps.run.outputs.report }}
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6
+      with:
+        package_json_file: ${{ github.action_path }}/package.json
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+    - shell: bash
+      working-directory: ${{ github.action_path }}
+      run: pnpm install --frozen-lockfile --filter @butterfly/cli...
+    - id: run
+      shell: bash
+      # Inputs travel as environment variables, never inside the script text.
+      env:
+        BF_BASE: ${{ inputs.base }}
+        BF_HEAD: ${{ inputs.head }}
+        BF_PROJECT: ${{ inputs.project }}
+        BF_FAIL_ON: ${{ inputs.fail-on }}
+        BF_STATIC: ${{ inputs.static }}
+        BF_MAIN: ${{ github.action_path }}/packages/cli/src/main.ts
+      run: |
+        out="$RUNNER_TEMP/butterfly"
+        mkdir -p "$out"
+        echo "report=$out/report.json" >> "$GITHUB_OUTPUT"
+        args=(analyze "$BF_BASE" "$BF_HEAD" --repo "$GITHUB_WORKSPACE" --json "$out/report.json" --html "$out/report.html" --summary "$GITHUB_STEP_SUMMARY" --fail-on "$BF_FAIL_ON")
+        if [ -n "$BF_PROJECT" ]; then args+=(--project "$BF_PROJECT"); fi
+        if [ "$BF_STATIC" = "true" ]; then args+=(--static); fi
+        node --no-warnings "$BF_MAIN" "${args[@]}"
