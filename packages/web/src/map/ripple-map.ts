@@ -68,7 +68,8 @@ export class RippleMap {
   #animate: boolean;
   #ready = false;
   #dead = false;
-  #dirty = true;
+  #frame = 0;
+  #last = 0;
   #fitted = false;
   #still = false;
   readonly frameTimes: number[] = [];
@@ -83,6 +84,9 @@ export class RippleMap {
   async start(): Promise<void> {
     await this.#app.init({
       resizeTo: this.#host,
+      // Nothing is drawn while nothing moves.
+      autoStart: false,
+      sharedTicker: false,
       preference: 'webgl',
       backgroundAlpha: 0,
       antialias: true,
@@ -105,18 +109,23 @@ export class RippleMap {
     this.#rebuild();
     this.#listen();
     this.#app.renderer.on('resize', this.#onResize);
-    this.#app.ticker.add(this.#tick);
+    this.#touch();
+  }
+
+  /** Asks for one more frame. Calls within a frame are merged. */
+  #touch(): void {
+    if (this.#frame === 0 && this.#ready) this.#frame = requestAnimationFrame(this.#tick);
   }
 
   #onResize = (): void => {
     if (!this.#fitted) this.fit(true);
-    this.#dirty = true;
+    this.#touch();
   };
 
   destroy(): void {
     this.#dead = true;
     if (!this.#ready) return;
-    this.#app.ticker.remove(this.#tick);
+    cancelAnimationFrame(this.#frame);
     this.#app.renderer.off('resize', this.#onResize);
     this.#unlisten();
     this.#app.destroy({ removeView: true }, { children: true, texture: true });
@@ -149,13 +158,13 @@ export class RippleMap {
   setFilter(accept: (node: MapNode) => boolean): void {
     this.#visible = this.#nodes.map(accept);
     this.#drawEdges();
-    this.#dirty = true;
+    this.#touch();
   }
 
   setSelected(id: string | null, move = true): void {
     this.#selected = id;
     this.#drawTrace();
-    this.#dirty = true;
+    this.#touch();
     const place = id ? this.#layout.places.get(id) : null;
     if (place && move) this.#keepInView(place.x, place.y);
   }
@@ -164,7 +173,7 @@ export class RippleMap {
   setProgress(value: number): void {
     this.#progress = value;
     this.#drawWave();
-    this.#dirty = true;
+    this.#touch();
   }
 
   setTheme(): void {
@@ -194,7 +203,7 @@ export class RippleMap {
     this.#target = { x: 0, y: 0, scale };
     if (now || !this.#animate) this.#camera = { ...this.#target };
     this.#fitted = width > 0 && height > 0;
-    this.#dirty = true;
+    this.#touch();
   }
 
   zoom(factor: number, at?: { x: number; y: number }): void {
@@ -206,7 +215,7 @@ export class RippleMap {
     const wy = (point.y - height / 2) / from.scale + from.y;
     this.#target = { x: wx - (point.x - width / 2) / scale, y: wy - (point.y - height / 2) / scale, scale };
     if (!this.#animate) this.#camera = { ...this.#target };
-    this.#dirty = true;
+    this.#touch();
   }
 
   focus(id: string, scale = 2.4): void {
@@ -214,19 +223,19 @@ export class RippleMap {
     if (!place) return;
     this.#target = { x: place.x, y: place.y, scale };
     if (!this.#animate) this.#camera = { ...this.#target };
-    this.#dirty = true;
+    this.#touch();
   }
 
   moveTo(x: number, y: number): void {
     this.#target = { ...this.#target, x, y };
     this.#camera = { ...this.#camera, x, y };
-    this.#dirty = true;
+    this.#touch();
   }
 
   panBy(dx: number, dy: number): void {
     this.#target = { ...this.#target, x: this.#target.x - dx / this.#target.scale, y: this.#target.y - dy / this.#target.scale };
     if (!this.#animate) this.#camera = { ...this.#target };
-    this.#dirty = true;
+    this.#touch();
   }
 
   /** The connected node that lies most in a direction. Falls back to any node that way. */
@@ -287,7 +296,7 @@ export class RippleMap {
     this.#drawEdges();
     this.#drawTrace();
     this.#drawWave();
-    this.#dirty = true;
+    this.#touch();
   }
 
   #drawWater(): void {
@@ -383,31 +392,34 @@ export class RippleMap {
     }
   }
 
-  #tick = (): void => {
+  #tick = (now: number): void => {
+    this.#frame = 0;
     const started = performance.now();
+    const delta = Math.min(60, Math.max(1, now - this.#last));
+    this.#last = now;
     const t = this.#target;
     const c = this.#camera;
-    const k = this.#animate ? 1 - Math.exp(-this.#app.ticker.deltaMS / 90) : 1;
+    const k = this.#animate ? 1 - Math.exp(-delta / 90) : 1;
     const moving = Math.abs(t.x - c.x) * c.scale > 0.2 || Math.abs(t.y - c.y) * c.scale > 0.2 || Math.abs(t.scale - c.scale) / c.scale > 0.001;
     if (moving) {
       c.x += (t.x - c.x) * k;
       c.y += (t.y - c.y) * k;
       c.scale += (t.scale - c.scale) * k;
-      this.#dirty = true;
+      this.#touch();
       this.#still = false;
     } else if (!this.#still) {
       this.#still = true;
       this.#camera = { ...t };
-      this.#dirty = true;
+      this.#touch();
     }
-    if (!this.#dirty) return;
-    this.#dirty = false;
+
     const { width, height } = this.size;
     const { x, y, scale } = this.#camera;
     this.#world.scale.set(scale);
     this.#world.position.set(width / 2 - x * scale, height / 2 - y * scale);
     this.#paintMarks(scale);
     this.#events.onFrame(this.#camera, this.#labels());
+    this.#app.renderer.render(this.#app.stage);
     this.frameTimes.push(performance.now() - started);
     if (this.frameTimes.length > 600) this.frameTimes.shift();
   };
@@ -518,7 +530,7 @@ export class RippleMap {
         this.#hovered = hit;
         this.#app.canvas.style.cursor = hit ? 'pointer' : 'grab';
         this.#events.onHover(hit);
-        this.#dirty = true;
+        this.#touch();
       }
       return;
     }
@@ -551,7 +563,7 @@ export class RippleMap {
     if (this.#hovered === null) return;
     this.#hovered = null;
     this.#events.onHover(null);
-    this.#dirty = true;
+    this.#touch();
   };
 
   #onWheel = (event: WheelEvent): void => {
