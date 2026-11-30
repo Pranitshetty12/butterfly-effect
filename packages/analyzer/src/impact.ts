@@ -32,10 +32,32 @@ export function unionGraph(base: Graph, head: Graph): Graph {
   return { nodes, edges: [...edges.values()], blindSpots: [...spots.values()] };
 }
 
+/**
+ * How influence arrived at a node.
+ * seed: it is the change. up: something it uses changed. down: it was handed a changed argument.
+ */
+type Mode = 'seed' | 'up' | 'down';
+
+/** A state covers every weaker one: whatever a node can spread after `down` it can also spread after `up`. */
+const COVERS: Record<Mode, readonly Mode[]> = { down: ['seed', 'up', 'down'], up: ['seed', 'up'], seed: ['seed'] };
+
 interface Step {
+  id: string;
+  mode: Mode;
   distance: number;
   edge: GraphEdge | null;
+  previous: Step | null;
   source: string;
+}
+
+/**
+ * Where an edge leads, given how influence arrived. A function that was handed a
+ * changed argument can pass it on and store it, but its other callers are not affected.
+ */
+function follow(edge: GraphEdge, mode: Mode): Mode | null {
+  if (edge.kind === 'passes') return mode === 'up' && edge.passthrough ? null : 'down';
+  if (mode !== 'down') return 'up';
+  return edge.kind === 'writes' ? 'up' : null;
 }
 
 function spread(graph: Graph, seeds: readonly string[], blocked: ReadonlySet<string>): Map<string, Step> {
@@ -46,27 +68,30 @@ function spread(graph: Graph, seeds: readonly string[], blocked: ReadonlySet<str
     else outgoing.set(edge.from, [edge]);
   }
   const best = new Map<string, Step>();
-  const queue: { id: string; step: Step }[] = [];
-  for (const id of seeds) {
-    if (graph.nodes.has(id) && !blocked.has(id) && !best.has(id)) {
-      const step = { distance: 0, edge: null, source: id };
-      best.set(id, step);
-      queue.push({ id, step });
+  const states = new Map<string, Step>();
+  const queue: Step[] = [];
+  const enter = (step: Step): void => {
+    for (const mode of COVERS[step.mode]) {
+      const existing = states.get(`${mode}|${step.id}`);
+      if (existing && existing.distance <= step.distance) return;
     }
+    states.set(`${step.mode}|${step.id}`, step);
+    const known = best.get(step.id);
+    if (!known || known.distance > step.distance) best.set(step.id, step);
+    queue.push(step);
+  };
+  for (const id of new Set(seeds)) {
+    if (graph.nodes.has(id) && !blocked.has(id)) enter({ id, mode: 'seed', distance: 0, edge: null, previous: null, source: id });
   }
   while (queue.length > 0) {
     let pick = 0;
-    for (let i = 1; i < queue.length; i++) if (queue[i]!.step.distance < queue[pick]!.step.distance) pick = i;
-    const { id, step } = queue.splice(pick, 1)[0]!;
-    if (best.get(id) !== step) continue;
-    for (const edge of outgoing.get(id) ?? []) {
+    for (let i = 1; i < queue.length; i++) if (queue[i]!.distance < queue[pick]!.distance) pick = i;
+    const step = queue.splice(pick, 1)[0]!;
+    if (states.get(`${step.mode}|${step.id}`) !== step) continue;
+    for (const edge of outgoing.get(step.id) ?? []) {
       if (blocked.has(edge.to)) continue;
-      const distance = step.distance + COST[edge.confidence];
-      const existing = best.get(edge.to);
-      if (existing && existing.distance <= distance) continue;
-      const next = { distance, edge, source: step.source };
-      best.set(edge.to, next);
-      queue.push({ id: edge.to, step: next });
+      const mode = follow(edge, step.mode);
+      if (mode) enter({ id: edge.to, mode, distance: step.distance + COST[edge.confidence], edge, previous: step, source: step.source });
     }
   }
   return best;
@@ -74,11 +99,7 @@ function spread(graph: Graph, seeds: readonly string[], blocked: ReadonlySet<str
 
 function pathTo(steps: Map<string, Step>, id: string): GraphEdge[] {
   const path: GraphEdge[] = [];
-  let step = steps.get(id);
-  while (step?.edge) {
-    path.unshift(step.edge);
-    step = steps.get(step.edge.from);
-  }
+  for (let step = steps.get(id) ?? null; step?.edge; step = step.previous) path.unshift(step.edge);
   return path;
 }
 

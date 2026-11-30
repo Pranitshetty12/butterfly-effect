@@ -64,12 +64,20 @@ export function analyze(project: Project): Analysis {
     line: number,
     reason: string,
     confidence: Confidence = 'certain',
+    passthrough?: boolean,
   ): void => {
     if (!from || !to || from === to || !graph.nodes.has(from) || !graph.nodes.has(to)) return;
     const key = `${from}|${to}|${kind}`;
-    if (edgeKeys.has(key)) return;
+    if (edgeKeys.has(key)) {
+      // One call that computes an argument is enough for data to flow.
+      if (passthrough === false) {
+        const existing = graph.edges.find((edge) => edge.from === from && edge.to === to && edge.kind === kind);
+        if (existing?.passthrough) Object.assign(existing, { passthrough: false, line, reason });
+      }
+      return;
+    }
     edgeKeys.add(key);
-    graph.edges.push({ from, to, kind, file, line, reason, confidence, origin: 'inferred' } satisfies GraphEdge);
+    graph.edges.push({ from, to, kind, file, line, reason, confidence, origin: 'inferred', ...(passthrough === undefined ? {} : { passthrough }) } satisfies GraphEdge);
   };
   const blind = (kind: BlindSpotKind, owner: string | null, file: string, line: number, detail: string): void => {
     graph.blindSpots.push({ kind, owner, file, line, detail });
@@ -322,8 +330,16 @@ export function analyze(project: Project): Analysis {
       }
       if ((ts.isJsxOpeningElement(parent) || ts.isJsxSelfClosingElement(parent)) && parent.tagName === inner) {
         addEdge(target.id, owner, 'renders', file, at(node), `renders <${target.name}>`);
+        if (parent.attributes.properties.length > 0) {
+          addEdge(owner, target.id, 'passes', file, at(node), `passes props to <${target.name}>`, 'certain', false);
+        }
       } else if ((ts.isCallExpression(parent) || ts.isNewExpression(parent)) && parent.expression === inner) {
         addEdge(target.id, owner, 'calls', file, at(node), `calls ${target.name}`);
+        const values = [...(parent.arguments ?? [])];
+        if (values.length > 0) {
+          const passthrough = values.every((value) => isPassthrough(value, checker));
+          addEdge(owner, target.id, 'passes', file, at(node), `passes arguments to ${target.name}`, 'certain', passthrough);
+        }
       } else if (ts.isHeritageClause(parent) || ts.isExpressionWithTypeArguments(parent)) {
         addEdge(target.id, owner, 'extends', file, at(node), `extends ${target.name}`);
       } else {
@@ -436,6 +452,16 @@ function looseStatements(source: ts.SourceFile): ts.Node[] {
       !ts.isVariableStatement(item) &&
       !ts.isModuleDeclaration(item),
   );
+}
+
+/** Literals, and values read straight off a parameter, carry nothing the caller computed. */
+function isPassthrough(value: ts.Expression, checker: ts.TypeChecker): boolean {
+  let node: ts.Expression = value;
+  while (ts.isPropertyAccessExpression(node) || ts.isNonNullExpression(node) || ts.isAsExpression(node) || ts.isParenthesizedExpression(node)) node = node.expression;
+  if (ts.isLiteralExpression(node) || node.kind === ts.SyntaxKind.NullKeyword || node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword) return true;
+  if (!ts.isIdentifier(node)) return false;
+  const declaration = checker.getSymbolAtLocation(node)?.valueDeclaration;
+  return node.text === 'undefined' || (declaration !== undefined && ts.isParameter(declaration));
 }
 
 function isDeclarationName(node: ts.Identifier): boolean {

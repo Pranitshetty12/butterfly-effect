@@ -36,6 +36,32 @@ describe('reach', () => {
   });
 });
 
+describe('arguments', () => {
+  const files = (value: number) => ({
+    'src/a.ts': `export const rate = () => ${value};
+let saved = 0;
+export const store = (n: number) => { saved = n; return 1; };
+export const readSaved = () => saved;
+export const relay = (n: number) => store(n);
+export const work = () => { const r = rate(); return relay(r * 2); };
+export const other = () => relay(5);
+export const plain = (n: number) => { rate(); return unrelated(n); };
+export const unrelated = (n: number) => n;`,
+  });
+  const { impacts } = compare(files(1), files(2));
+  const reach = (name: string) => impacts.get(`src/a.ts#${name}`)!.reach;
+
+  test('a computed argument carries influence into the callee and what it stores', () => {
+    expect(['relay', 'store', 'saved', 'readSaved'].map(reach)).toEqual(['reachable', 'reachable', 'reachable', 'reachable']);
+  });
+  test('but not back out to the other callers', () => {
+    expect(reach('other')).toBe('none');
+  });
+  test('a parameter handed straight on carries nothing new', () => {
+    expect(reach('unrelated')).toBe('none');
+  });
+});
+
 describe('UNKNOWN', () => {
   const dynamic = (value: number, body: string) => ({
     ...chain(value),

@@ -45,7 +45,8 @@ export type EdgeKind =
   | 'requests'
   | 'renders'
   | 'delivers'
-  | 'exercises';
+  | 'exercises'
+  | 'passes';
 
 /** Influence flows from -> to: a change in `from` may change `to`. */
 export interface GraphEdge {
@@ -57,6 +58,8 @@ export interface GraphEdge {
   reason: string;
   confidence: Confidence;
   origin: 'inferred' | 'observed';
+  /** Only on `passes`: every argument is a literal or comes straight from the caller's own parameters. */
+  passthrough?: boolean;
 }
 
 export type BlindSpotKind =
