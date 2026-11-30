@@ -101,6 +101,9 @@
     font-size: 0.82em;
     font-feature-settings: 'liga' 0;
   }
+  pre code {
+    font-size: inherit;
+  }
   button,
   input,
   select {

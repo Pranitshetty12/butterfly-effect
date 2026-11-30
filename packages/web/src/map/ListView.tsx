@@ -23,7 +23,7 @@ export function ListView({ nodes, full, selected, onSelect }: { nodes: readonly 
               return (
                 <details key={label} open={label !== 'NO KNOWN PATH'} className="border-t border-contour">
                   <summary className="cursor-pointer py-1.5">
-                    <LabelTag label={label} /> <span className="text-sm text-quiet">{plural(list.length, 'part')}</span>
+                    <LabelTag label={label} /> <span className="ml-1 align-middle text-sm text-quiet">{plural(list.length, 'part')}</span>
                   </summary>
                   <ul className="pb-2 pl-6">
                     {list.map((node) => (

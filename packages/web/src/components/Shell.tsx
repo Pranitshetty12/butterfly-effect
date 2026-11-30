@@ -46,7 +46,7 @@ export function Shell() {
             Evaluation
           </NavLink>
           <button className="btn px-2.5 py-0.5 text-sm" onClick={palette.open}>
-            Search <kbd className="hidden sm:inline">Ctrl K</kbd>
+            Search <kbd className="ml-1.5 hidden text-quiet sm:inline">Ctrl K</kbd>
           </button>
           <button className="btn px-2 py-0.5" onClick={toggleTheme} aria-label="Switch between dark and light">
             <svg viewBox="0 0 16 16" className="size-4" aria-hidden="true">

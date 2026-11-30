@@ -28,14 +28,14 @@ export function ProofPage() {
   }
   return (
     <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[18rem_minmax(0,1fr)]">
-      <nav aria-label="Proofs" className="max-h-64 min-h-0 overflow-auto border-b border-contour py-2 lg:max-h-none lg:border-b-0 lg:border-r">
+      <nav aria-label="Proofs" className="max-h-56 min-h-0 overflow-auto border-b border-contour py-2 lg:max-h-none lg:border-b-0 lg:border-r">
         {LABEL_ORDER.map((label) => {
           const list = ordered.filter((proof) => proof.label === label);
           if (list.length === 0) return null;
           return (
             <details key={label} open={label === 'PROVEN' || label === 'UNSTABLE' || list.includes(current)} className="px-2">
               <summary className="cursor-pointer px-2 py-1.5">
-                <LabelTag label={label} /> <span className="numeric text-sm text-quiet">{list.length}</span>
+                <LabelTag label={label} /> <span className="numeric ml-1 align-middle text-sm text-quiet">{list.length}</span>
               </summary>
               <ul>
                 {list.map((proof) => (
