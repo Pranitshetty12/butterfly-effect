@@ -198,7 +198,7 @@ export class RippleMap {
   fit(now = false): void {
     const { width, height } = this.size;
     // Names hang off the sides of the chart, so wide maps keep room for them.
-    const side = width > 640 ? 140 : width > 480 ? 90 : 10;
+    const side = width > 640 ? 118 : width > 480 ? 84 : 6;
     const scale = Math.max(MIN_SCALE, Math.min(width - side * 2, height - 24) / (2 * this.#layout.radius));
     this.#target = { x: 0, y: 0, scale };
     if (now || !this.#animate) this.#camera = { ...this.#target };
@@ -337,6 +337,8 @@ export class RippleMap {
       const from = this.#nodes[a]!;
       const to = this.#nodes[b]!;
       if (from.label === 'NO KNOWN PATH' || to.label === 'NO KNOWN PATH') continue;
+      // Argument flow and registration are kept for tracing but would only blur the picture.
+      if (edge.kind === 'passes' || edge.kind === 'registers' || edge.kind === 'executes') continue;
       if (!proven.has(edge)) dim.push(edge);
     }
     const draw = (edge: MapEdge): void => {
@@ -470,8 +472,11 @@ export class RippleMap {
       const place = this.#layout.places.get(node.id)!;
       const strong = node.changed || node.id === this.#selected || node.id === this.#hovered;
       const w = Math.min(230, node.name.length * (node.kind === 'feature' || node.changed ? 8.6 : 7) + 8);
-      const side: LabelSpot['side'] = node.changed && Math.hypot(place.x, place.y) < 1 ? 'top' : place.x < -0.5 ? 'left' : 'right';
       const gap = 11 + (node.label === 'PROVEN' ? 3 : 0);
+      let side: LabelSpot['side'] = node.changed && Math.hypot(place.x, place.y) < 1 ? 'top' : place.x < -0.5 ? 'left' : 'right';
+      // Near an edge the name turns inwards instead of being cut off.
+      if (side === 'left' && sx - gap - w < 0 && sx + gap + w < width) side = 'right';
+      else if (side === 'right' && sx + gap + w > width && sx - gap - w > 0) side = 'left';
       const left = side === 'right' ? sx + gap : side === 'left' ? sx - gap - w : sx - w / 2;
       const top = side === 'top' ? sy - 34 : sy - 10;
       const box: [number, number, number, number] = [left, top, left + w, top + 20];
