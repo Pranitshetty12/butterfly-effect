@@ -1,30 +1,31 @@
 // Runs the project's own Vitest suite and prints results behind a nonce.
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
+// It is copied into the project first so that `vitest` resolves to the project's version.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { startVitest } from 'vitest/node';
 
 const nonce = readFileSync(0, 'utf8').trim();
 const coverage = process.argv[2] === 'coverage';
-mkdirSync('/work/.bf', { recursive: true });
-copyFileSync('/bf/vitest-setup.mjs', '/work/.bf/setup.mjs');
-writeFileSync('/tmp/bf-coverage.jsonl', '');
-const require = createRequire('/work/package.json');
-const { startVitest } = await import(pathToFileURL(require.resolve('vitest/node')).href);
+const file = join(tmpdir(), 'bf-coverage.jsonl');
+process.env.BF_COVERAGE_FILE = file;
+writeFileSync(file, '');
 const write = process.stdout.write.bind(process.stdout);
 process.stdout.write = () => true;
 const vitest = await startVitest(
   'test',
   [],
   {
-    root: '/work',
+    root: process.cwd(),
     run: true,
     watch: false,
     cache: false,
     reporters: [{}],
     maxWorkers: 1,
-    ...(coverage ? { setupFiles: ['/work/.bf/setup.mjs'] } : {}),
+    ...(coverage ? { setupFiles: [fileURLToPath(new URL('./vitest-setup.mjs', import.meta.url))] } : {}),
   },
-  { cacheDir: '/tmp/vite' },
+  { cacheDir: join(tmpdir(), 'bf-vite') },
 );
 const results = [];
 for (const module of vitest?.state.getTestModules() ?? []) {
@@ -33,5 +34,5 @@ for (const module of vitest?.state.getTestModules() ?? []) {
   }
 }
 await vitest?.close();
-const lines = existsSync('/tmp/bf-coverage.jsonl') ? readFileSync('/tmp/bf-coverage.jsonl', 'utf8').split('\n').filter(Boolean) : [];
+const lines = existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter(Boolean) : [];
 write(`${nonce} ${JSON.stringify({ results, coverage: lines.map((line) => JSON.parse(line)) })}\n`, () => process.exit(0));

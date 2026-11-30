@@ -43,7 +43,8 @@ export function unitAt(analysis: Analysis, file: string, start: number, end: num
 
 export async function runTests(sandbox: Sandbox, side: Side, analysis: Analysis, coverage: boolean, databaseUrl: string | null): Promise<TestRun | { error: string }> {
   const nonce = randomBytes(18).toString('base64url');
-  const result = await sandbox.exec(side, ['node', '--no-warnings', '/bf/vitest-run.mjs', coverage ? 'coverage' : 'plain'], {
+  await sandbox.exec(side, ['sh', '-c', 'mkdir -p /work/.bf && cp /bf/vitest-run.mjs /bf/vitest-setup.mjs /work/.bf/']);
+  const result = await sandbox.exec(side, ['node', '--no-warnings', '/work/.bf/vitest-run.mjs', coverage ? 'coverage' : 'plain'], {
     input: nonce,
     timeoutMs: 240_000,
     env: { TZ: 'UTC', ...(databaseUrl ? { DATABASE_URL: databaseUrl } : {}) },

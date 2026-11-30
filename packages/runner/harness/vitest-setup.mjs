@@ -16,14 +16,14 @@ function post(method, params) {
 post('Profiler.enable');
 post('Profiler.startPreciseCoverage', { callCount: true, detailed: false });
 
-const paths = new Set();
+const root = `${process.cwd().replaceAll('\\', '/')}/`;
+const out = process.env.BF_COVERAGE_FILE;
 function take() {
   const hits = new Set();
   for (const script of post('Profiler.takePreciseCoverage').result) {
-    const path = script.url.replace(/^file:\/\//, '').split('?')[0];
-    if (!path.startsWith('/work/') || path.includes('/node_modules/')) continue;
-    paths.add(path);
-    for (const fn of script.functions) if (fn.functionName && fn.ranges[0].count > 0) hits.add(`${decodeURIComponent(path.slice(6))}#${fn.functionName}`);
+    const path = decodeURIComponent(script.url.replace(/^file:\/\/(\/(?=[A-Za-z]:))?/, '').split('?')[0]);
+    if (!path.startsWith(root) || path.includes('/node_modules/')) continue;
+    for (const fn of script.functions) if (fn.functionName && fn.ranges[0].count > 0) hits.add(`${path.slice(root.length)}#${fn.functionName}`);
   }
   return [...hits];
 }
@@ -33,5 +33,5 @@ beforeEach(() => {
 });
 afterEach(() => {
   const state = expect.getState();
-  appendFileSync('/tmp/bf-coverage.jsonl', JSON.stringify({ file: state.testPath, test: state.currentTestName, hits: take() }) + '\n');
+  appendFileSync(out, JSON.stringify({ file: state.testPath, test: state.currentTestName, hits: take() }) + '\n');
 });
