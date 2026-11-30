@@ -1,0 +1,8 @@
+{
+  "name": "@butterfly/evaluation",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": { "typecheck": "tsc -p tsconfig.json" },
+  "dependencies": { "@butterfly/analyzer": "workspace:*", "@butterfly/runner": "workspace:*" }
+}

@@ -1,0 +1,35 @@
+[
+ {
+  "where": "laptop with GTX 1650, Chrome, 120 Hz",
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "results": [
+   {
+    "nodes": 500,
+    "edges": 998,
+    "frames": 551,
+    "frameMedianMs": 8.3,
+    "frameP95Ms": 8.6,
+    "workMedianMs": 1.5,
+    "workP95Ms": 3.1
+   },
+   {
+    "nodes": 2000,
+    "edges": 3998,
+    "frames": 576,
+    "frameMedianMs": 8.3,
+    "frameP95Ms": 8.5,
+    "workMedianMs": 2.2,
+    "workP95Ms": 3.9
+   },
+   {
+    "nodes": 5000,
+    "edges": 9998,
+    "frames": 394,
+    "frameMedianMs": 8.4,
+    "frameP95Ms": 17.7,
+    "workMedianMs": 5.8,
+    "workP95Ms": 9.8
+   }
+  ]
+ }
+]

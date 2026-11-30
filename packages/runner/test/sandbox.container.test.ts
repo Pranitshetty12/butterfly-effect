@@ -136,12 +136,24 @@ describe('worker', () => {
 });
 
 describe('cleanup', () => {
-  test('removes every container and network, even twice', async () => {
+  const left = async (run: string) => [
+    (await docker(['ps', '-aq', '--filter', `label=butterfly.run=${run}`])).stdout,
+    (await docker(['network', 'ls', '-q', '--filter', `label=butterfly.run=${run}`])).stdout,
+  ];
+  test('closing removes every container and network', async () => {
+    const other = new Sandbox();
+    await other.start({ old: { image, files: [] }, new: { image, files: [] } });
+    await other.close();
+    const after = await left(other.run);
+    // Clean up even when the assertion is about to fail.
+    await removeRun(other.run);
+    expect(after).toEqual(['', '']);
+  });
+  test('cleaning up twice is harmless', async () => {
     const other = new Sandbox();
     await other.start({ old: { image, files: [] }, new: { image, files: [] } });
     await other.close();
     await removeRun(other.run);
-    expect((await docker(['ps', '-aq', '--filter', `label=butterfly.run=${other.run}`])).stdout).toBe('');
-    expect((await docker(['network', 'ls', '-q', '--filter', `label=butterfly.run=${other.run}`])).stdout).toBe('');
+    expect(await left(other.run)).toEqual(['', '']);
   });
 });
