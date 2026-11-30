@@ -110,15 +110,6 @@ export function blame(routes: readonly RouteInfo[], scenario: Scenario, differen
   if (writer !== null) {
     const route = scenario.steps[writer] && routeOf(routes, scenario.steps[writer]);
     if (route) ids.add(route.id);
-  } else if (ids.size === 0 && difference.database.length > 0) {
-    for (let i = scenario.steps.length - 1; i >= 0; i--) {
-      const step = scenario.steps[i]!;
-      const route = step.method === 'GET' ? null : routeOf(routes, step);
-      if (route) {
-        ids.add(route.id);
-        break;
-      }
-    }
   }
   return [...ids];
 }

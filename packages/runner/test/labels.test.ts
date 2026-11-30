@@ -99,7 +99,8 @@ describe('scenario comparison', () => {
     const scenario: Scenario = { name: '', origin: 'recorded', clock: '', steps: [{ method: 'POST', url: '/a' }, { method: 'POST', url: '/b' }, { method: 'GET', url: '/c' }] };
     const row = { table: 'T', kind: 'changed' as const, key: '', before: null, after: null, columns: [] };
     expect(blame(routes, scenario, { steps: [2], database: [row] }, 0)).toEqual(['C', 'A']);
-    expect(blame(routes, scenario, { steps: [], database: [row] })).toEqual(['B']);
+    // Without knowing which request stored it, no route is accused.
+    expect(blame(routes, scenario, { steps: [], database: [row] })).toEqual([]);
     expect(blame(routes, scenario, { steps: [], database: [] })).toEqual([]);
   });
   test('steps after the difference are cut', () => {
