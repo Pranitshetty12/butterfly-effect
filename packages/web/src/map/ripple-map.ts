@@ -516,6 +516,8 @@ export class RippleMap {
     if (near?.has(node.id)) return 4;
     if (node.kind === 'feature') return 2;
     const quiet = node.label === 'NO KNOWN PATH';
+    // With few parts on the chart there is room to name nearly all of them.
+    if (this.#nodes.length < 110) return node.label === 'PROVEN' ? (node.kind === 'route' ? 3 : 5) : node.kind === 'table' || node.kind === 'component' || scale > 1.2 ? 9 : 100;
     if (node.kind === 'route') return scale > (quiet ? 1.2 : 0.62) ? (node.label === 'PROVEN' ? 5 : 8) : 100;
     if (node.kind === 'table') return scale > (quiet ? 1.2 : 0.7) ? 7 : 100;
     if (node.label === 'PROVEN') return scale > 0.75 ? 6 : 100;

@@ -4,6 +4,7 @@ import { NodePanel, OverviewPanel } from './ImpactPanels.tsx';
 import { useReport } from './report-context.tsx';
 import { Mark } from '../components/Mark.tsx';
 import { useCommands } from '../components/Palette.tsx';
+import { essentialNodes } from '../lib/findings.ts';
 import { useMedia } from '../lib/hooks.ts';
 import { LABELS, LABEL_ORDER, RINGS, where } from '../lib/labels.ts';
 import type { Label, Layer } from '../lib/labels.ts';
@@ -23,6 +24,9 @@ export function ImpactPage() {
   const [layers, setLayers] = useState<Set<Layer>>(() => new Set(RINGS.map((ring) => ring.layer).filter((layer) => layer !== 'test')));
   const [hidden, setHidden] = useState<Set<Label>>(new Set());
   const [filters, setFilters] = useState(false);
+  const essential = useMemo(() => essentialNodes(report), [report]);
+  const hasProof = report.nodes.some((node) => node.label === 'PROVEN');
+  const [everything, setEverything] = useState(!hasProof);
   const ripple = useRipple(2800, summary.id);
   // Kept here as well as in the address, so quick key presses never act on an old selection.
   const [selected, setSelected] = useState(params.get('node'));
@@ -55,14 +59,14 @@ export function ImpactPage() {
   const nodes = useMemo<MapNode[]>(
     () =>
       report.nodes
-        .filter((node) => layers.has(node.layer) && node.kind !== 'type')
+        .filter((node) => node.kind !== 'type' && (everything ? layers.has(node.layer) : essential.has(node.id) || node.id === address))
         .map((node) => {
           const source = node.file ? report.sources[node.file] : undefined;
           const text = source?.head ?? source?.base;
           const code = text && node.line ? firstLines(text, node.line, node.endLine ?? node.line) : undefined;
           return { ...node, changed: changed.has(node.id), where: where(node), ...(code ? { code } : {}) };
         }),
-    [report, layers, changed],
+    [report, layers, changed, everything, essential, address],
   );
   const filter = useCallback((node: MapNode) => !hidden.has(node.label) || node.changed, [hidden]);
   const commands = useMemo(
@@ -95,7 +99,17 @@ export function ImpactPage() {
             </button>
           </div>
           <NodeSearch onPick={(id) => { select(id); map.current?.focus(id); }} />
-          <button className="btn px-2.5 py-0.5" aria-expanded={filters} aria-controls="filters" onClick={() => setFilters(!filters)}>
+          {hasProof && (
+            <div role="group" aria-label="How much to show" className="flex">
+              <button className="btn px-2.5 py-0.5" aria-pressed={!everything} onClick={() => setEverything(false)}>
+                Proven only
+              </button>
+              <button className="btn -ml-px px-2.5 py-0.5" aria-pressed={everything} onClick={() => setEverything(true)}>
+                Everything
+              </button>
+            </div>
+          )}
+          <button className="btn px-2.5 py-0.5" hidden={!everything} aria-expanded={filters} aria-controls="filters" onClick={() => setFilters(!filters)}>
             Filter{hidden.size > 0 || layers.size !== RINGS.length - 1 ? ', on' : ''}
           </button>
           {view === 'map' && (
@@ -114,7 +128,7 @@ export function ImpactPage() {
             </div>
           )}
         </div>
-        {filters && (
+        {filters && everything && (
           <div id="filters" className="flex flex-wrap gap-x-8 gap-y-2 border-b border-contour px-4 py-2 text-sm sm:px-6">
             <fieldset className="flex flex-wrap gap-x-4 gap-y-1">
               <legend className="sr-only">Rings</legend>
@@ -140,7 +154,7 @@ export function ImpactPage() {
           <>
             <div className="relative h-[62dvh] min-h-80 lg:h-auto lg:min-h-0 lg:flex-1">
               <MapView ref={map} nodes={nodes} edges={report.edges} selected={selected} ripple={ripple} filter={filter} onSelect={select} minimap={!small} summary={`${summary.headline}. ${total}.`} />
-              <Legend />
+              <Legend counts={summary.counts} everything={everything} />
             </div>
             <Timeline ripple={ripple} />
           </>
@@ -213,12 +227,13 @@ function NodeSearch({ onPick }: { onPick: (id: string) => void }) {
   );
 }
 
-function Legend() {
+function Legend({ counts, everything }: { counts: Record<string, number>; everything: boolean }) {
   return (
-    <ul className="pointer-events-none absolute right-0 top-0 hidden flex-col gap-0.5 bg-basin py-2 pl-3 pr-3 text-sm text-quiet sm:flex" aria-label="Legend">
-      {LABEL_ORDER.map((label) => (
+    <ul className="numeric pointer-events-none absolute right-0 top-0 hidden flex-col gap-0.5 bg-basin py-2 pl-3 pr-3 text-sm text-quiet sm:flex" aria-label="Legend">
+      {LABEL_ORDER.filter((label) => counts[label]! > 0 && (everything || label === 'PROVEN' || label === 'POSSIBLE')).map((label) => (
         <li key={label} className="flex items-center justify-end gap-2">
-          {LABELS[label].text} <Mark label={label} />
+          {everything ? `${counts[label]} ` : ''}
+          {everything || label === 'PROVEN' ? LABELS[label].text.toLowerCase() : 'on the way'} <Mark label={label} />
         </li>
       ))}
     </ul>
