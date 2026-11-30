@@ -128,7 +128,11 @@ export class Sandbox {
       await dockerOk(['network', 'create', '--internal', '--label', `butterfly.run=${this.run}`, this.name(side)]);
       await dockerOk(['run', '-d', '--name', this.name(`${side}-app`), ...isolationFlags(this.run, this.name(side)), sides[side].image, 'sleep', String(LIMITS.seconds)]);
       await dockerOk(['exec', '-i', this.name(`${side}-app`), 'tar', '-xf', '-', '-C', '/work', '--no-same-owner', '--no-same-permissions'], { input: tar(sides[side].files) });
-      await dockerOk(['exec', this.name(`${side}-app`), 'ln', '-s', '/deps/node_modules', '/work/node_modules']);
+      await dockerOk([
+        'exec', this.name(`${side}-app`), 'sh', '-c',
+        // A real folder of links: tools may write their caches beside the read-only packages.
+        'mkdir /work/node_modules && ln -s /deps/node_modules/* /work/node_modules/ 2>/dev/null; ln -s /deps/node_modules/.bin /work/node_modules/.bin',
+      ]);
     }
   }
 
