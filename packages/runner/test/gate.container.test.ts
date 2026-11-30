@@ -48,6 +48,13 @@ describe('the hero change', () => {
     expect(invoice.reproduction).toMatchObject({ attempts: 5, differed: 5 });
   });
 
+  test('the existing tests notice nothing', () => {
+    expect(report.suite).toMatchObject({ total: 34, oldFailed: [], newlyFailed: [] });
+    expect(report.runtime.status).toBe('observed');
+    expect(report.edges.filter((edge) => edge.origin === 'observed').length).toBeGreaterThan(100);
+    expect(report.tests[0]!.observed).toBe(true);
+  });
+
   test('routes that only share a table are not proven', () => {
     const products = report.nodes.find((node) => node.id === 'route:GET /api/products')!;
     expect([products.label, products.reason]).toEqual(['POSSIBLE', expect.any(String)]);
