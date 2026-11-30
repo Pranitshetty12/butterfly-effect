@@ -26,6 +26,7 @@ interface Landing {
   stops: {
     value: number;
     labels: Record<string, Label>;
+    paths: Record<string, number[]>;
     invoice: { old: Invoice; new: Invoice; repeats: number } | null;
     proven: number;
     routes: number;
@@ -46,7 +47,7 @@ function Pond({ data }: { data: Landing }) {
   const small = useMedia('(max-width: 767px)');
   const ripple = useRipple(2400, at);
   const nodes = useMemo<MapNode[]>(
-    () => data.nodes.map((node) => ({ ...node, label: stop.labels[node.id] ?? 'NO KNOWN PATH', distance: null, path: [] })),
+    () => data.nodes.map((node) => ({ ...node, label: stop.labels[node.id] ?? 'NO KNOWN PATH', distance: null, path: stop.paths[node.id] ?? [] })),
     [data, stop],
   );
   const moved = at > 0;
@@ -56,9 +57,9 @@ function Pond({ data }: { data: Landing }) {
   return (
     <div>
       <section className="grid min-h-[calc(100dvh-3.2rem)] grid-cols-1 lg:grid-cols-[minmax(24rem,5fr)_7fr]">
-        <div className="flex flex-col justify-center gap-6 px-4 py-8 sm:px-8 xl:px-14">
+        <div className="flex flex-col justify-center gap-5 px-4 py-6 sm:px-8 xl:px-12">
           <div>
-            <h1 className="text-[clamp(2.4rem,5vw,4rem)] leading-[1.04]">Change one number. See what it really moves.</h1>
+            <h1 className="text-[clamp(2.3rem,3.9vw,3.5rem)] leading-[1.05]">Change one number. See what it really moves.</h1>
             <p className="mt-4 max-w-[34rem] text-lg text-quiet">
               Butterfly Effect follows a code change through functions, routes, tables and screens. Then it runs the old and new versions side by side and shows the exact input that differs.
             </p>
@@ -101,7 +102,7 @@ function Pond({ data }: { data: Landing }) {
             ) : (
               <p>
                 <b className="font-medium text-coral">{stop.proven} differences proven</b> across {stop.routes} API routes.
-                {stop.suite && ` All ${stop.suite.total} of the shop’s own tests still pass.`}
+                {stop.suite && ` ${stop.suite.newlyFailed.length === 0 ? 'None' : stop.suite.newlyFailed.length === 1 ? 'Only one' : stop.suite.newlyFailed.length} of the shop’s own ${stop.suite.total} tests notice${stop.suite.newlyFailed.length === 1 ? 's' : ''}.`}
               </p>
             )}
           </div>
