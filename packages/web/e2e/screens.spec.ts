@@ -30,7 +30,7 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900], [1920, 1080
         await page.locator('h1').first().waitFor();
         if (name === 'landing-moved') await page.getByLabel('Drag the rounding point').press('End');
         await page.waitForTimeout(1200);
-        await page.screenshot({ path: `test-results/screens/${name}-${width}-${theme}.png` });
+        await page.screenshot({ path: `screens/${name}-${width}-${theme}.jpg`, type: 'jpeg', quality: 72 });
       }
     });
   }

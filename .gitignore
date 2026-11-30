@@ -4,6 +4,7 @@ dist/
 *.tsbuildinfo
 coverage/
 test-results/
+packages/web/screens/
 playwright-report/
 .env
 .env.*

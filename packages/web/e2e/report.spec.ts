@@ -33,8 +33,8 @@ test('the list holds what the map holds', async ({ page }) => {
 test('filters hide rings and labels', async ({ page }) => {
   await page.goto(`${HERO}?view=list`);
   await page.getByRole('button', { name: 'Filter' }).click();
-  await page.getByLabel('Possible').uncheck();
-  await page.getByLabel('Tables').uncheck();
+  await page.getByRole('checkbox', { name: 'Possible' }).uncheck();
+  await page.getByRole('checkbox', { name: 'Tables' }).uncheck();
   await expect(page.getByRole('region', { name: 'Tables', exact: true })).toBeHidden();
   await expect(page.getByRole('region', { name: 'Features', exact: true }).getByText('Possible')).toBeHidden();
 });

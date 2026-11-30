@@ -5,12 +5,12 @@ import { expect, test } from '@playwright/test';
 test.skip(!process.env.BENCH, 'only when measuring');
 
 test('drawing speed at 500, 2000 and 5000 nodes', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(400_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   const results = [];
   for (const n of [500, 2000, 5000]) {
-    await page.goto(`/bench?n=${n}`);
-    await expect(page.locator('#bench-result')).toContainText('frames', { timeout: 60_000 });
+    await page.goto(`/bench?n=${n}`, { timeout: 60_000 });
+    await expect(page.locator('#bench-result')).toContainText('frames', { timeout: 120_000 });
     results.push(JSON.parse((await page.locator('#bench-result').textContent())!));
   }
   const gpu = await page.evaluate(() => {

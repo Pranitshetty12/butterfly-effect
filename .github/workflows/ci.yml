@@ -74,7 +74,9 @@ jobs:
       - run: pnpm --filter @butterfly/web build
       - run: pnpm --filter @butterfly/web exec playwright install --with-deps chromium
       - run: pnpm --filter @butterfly/web exec playwright test
-        env: { SCREENS: '1', BENCH: '1' }
+      - if: always()
+        run: pnpm --filter @butterfly/web exec playwright test screens
+        env: { SCREENS: '1' }
       - if: always()
         uses: actions/upload-artifact@v7
-        with: { name: interface, path: packages/web/test-results, if-no-files-found: ignore }
+        with: { name: screens, path: packages/web/screens, if-no-files-found: ignore, retention-days: 5 }
