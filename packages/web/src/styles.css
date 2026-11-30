@@ -155,7 +155,7 @@
       color 160ms,
       border-color 160ms;
   }
-  .btn:hover:not(:disabled) {
+  .btn:hover:not(:disabled, [aria-pressed='true'], [aria-selected='true'], .btn-main) {
     background: color-mix(in srgb, var(--contour) 35%, transparent);
   }
   .btn[aria-pressed='true'],
