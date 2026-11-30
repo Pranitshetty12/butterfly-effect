@@ -4,8 +4,8 @@ Resume point for a new session. Requirements: [REQUIREMENTS.md](REQUIREMENTS.md)
 
 | Milestone | State |
 | --- | --- |
-| M1 Monorepo, CI, demo shop, recorded requests | in progress |
-| M2 Semantic diff, static graph, CLI | not started |
+| M1 Monorepo, CI, demo shop, recorded requests | done |
+| M2 Semantic diff, static graph, CLI | in progress |
 | M3 Gate: hero change end to end | not started |
 | M4 Runtime graph, proof runner | not started |
 | M5 Design system, API, impact and proof views | not started |
@@ -14,4 +14,4 @@ Resume point for a new session. Requirements: [REQUIREMENTS.md](REQUIREMENTS.md)
 | M8 Evaluation | not started |
 | M9 Polish, docs, v1.0 | not started |
 
-**Next step:** finish the demo shop server.
+**Next step:** build packages/analyzer (git reader, semantic diff, graph, impact).
