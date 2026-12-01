@@ -1,6 +1,6 @@
 # Progress
 
-Resume point for a new session. Requirements: [REQUIREMENTS.md](REQUIREMENTS.md). Choices: [DECISIONS.md](DECISIONS.md).
+Resume point for a new session. Choices: [DECISIONS.md](DECISIONS.md).
 
 | Milestone | State |
 | --- | --- |
